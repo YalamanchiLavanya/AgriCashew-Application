@@ -1,0 +1,75 @@
+
+{% extends "scene.html" %}
+
+{% block title %}Welcome to AgriCashew{% endblock %}
+
+{% block body_class %}landing{% endblock %}
+
+{% block scene_body %}
+
+<section class="hero-body">
+
+    <p class="eyebrow-free">
+        🌱 CONNECTING FARMERS AND BUYERS
+    </p>
+
+    <h1>
+        Welcome to AgriCashew
+    </h1>
+
+    <p class="hero-sub">
+        Daily cashew prices, fresh harvest listings, weather
+        updates for your fields, and a direct connection between
+        farmers and buyers across Andhra Pradesh.
+    </p>
+
+    <div class="choice-row">
+
+        <!-- Farmer option -->
+        <a class="choice-card"
+           href="{{ url_for('role_page', role='farmer') }}">
+
+            <span class="choice-icon">&#127806;</span>
+
+            <span class="choice-title">
+                I'm a Farmer
+            </span>
+
+            <span class="choice-desc">
+                Manage your harvest, check daily cashew prices,
+                find buyers, and connect with nearby farmers.
+            </span>
+
+            <span class="choice-cta">
+                Continue as Farmer →
+            </span>
+
+        </a>
+
+        <!-- Buyer option -->
+        <a class="choice-card alt"
+           href="{{ url_for('role_page', role='buyer') }}">
+
+            <span class="choice-icon">&#128722;</span>
+
+            <span class="choice-title">
+                I'm a Buyer
+            </span>
+
+            <span class="choice-desc">
+                Discover available cashew harvests, compare
+                quantities and quality, and contact farmers directly.
+            </span>
+
+            <span class="choice-cta">
+                Continue as Buyer →
+            </span>
+
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}
+
