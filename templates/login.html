@@ -1,0 +1,88 @@
+
+{% extends "scene.html" %}
+{% from "_macros.html" import csrf %}
+
+{% block title %}{{ role|capitalize }} Login - AgriCashew{% endblock %}
+
+{% block scene_body %}
+
+<div class="login-page">
+
+    <div class="center-wrap">
+
+        <form class="glass-card login-card"
+              method="post"
+              action="{{ url_for('login', role=role) }}">
+
+            {{ csrf() }}
+
+            <!-- Back button -->
+            <a class="back-link"
+               href="{{ url_for('role_page', role=role) }}">
+                &larr; Back
+            </a>
+
+            <!-- Role icon -->
+            <div class="role-icon {{ 'buyer' if role == 'buyer' else 'farmer' }}">
+                {{ '🌾' if role == 'farmer' else '🛒' }}
+            </div>
+
+            <!-- Heading -->
+            <h1>{{ role|capitalize }} login</h1>
+
+            <p class="form-sub">
+                Welcome back! Enter your user ID and password to continue.
+            </p>
+
+            <!-- User ID -->
+            <label class="field">
+                <span class="field-label">User ID / Phone Number</span>
+
+                <input
+                    type="text"
+                    name="username"
+                    required
+                    autocomplete="username"
+                    value="{{ username }}"
+                    placeholder="Enter your user ID or phone number"
+                    {{ 'autofocus' if not username }}
+                >
+            </label>
+
+            <!-- Password -->
+            <label class="field">
+                <span class="field-label">Password</span>
+
+                <input
+                    type="password"
+                    name="password"
+                    required
+                    autocomplete="current-password"
+                    placeholder="Enter your password"
+                    {{ 'autofocus' if username }}
+                >
+            </label>
+
+            <!-- Login button -->
+            <button class="btn-primary full login-button" type="submit">
+                Log in
+            </button>
+
+            <!-- Registration link -->
+            <div class="divider"></div>
+
+            <p class="demo-hint">
+                New to AgriCashew?
+                <a class="inline-link"
+                   href="{{ url_for('register', role=role) }}">
+                    Create an account
+                </a>
+            </p>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}
