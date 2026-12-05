@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} - AgriCashew{% endblock %}
+{% block content %}
+<div class="loading-screen" style="flex-direction:column; gap:.8rem; min-height:100vh;">
+  <h1>{{ code }}</h1>
+  <p><strong>{{ title }}</strong></p>
+  <p class="muted">{{ message }}</p>
+  <a class="btn-ghost" href="{{ url_for('home') }}">Go to home page</a>
+</div>
+{% endblock %}
