@@ -1,0 +1,68 @@
+
+{% extends "scene.html" %}
+
+{% block title %}{{ role|capitalize }} - AgriCashew{% endblock %}
+
+{% block scene_body %}
+
+<div class="access-page">
+
+    <div class="center-wrap">
+
+        <div class="glass-card">
+
+            <!-- Back to homepage -->
+            <a class="back-link" href="{{ url_for('home') }}">
+                &larr; Back to start
+            </a>
+
+            <!-- Role icon -->
+            <div class="role-icon {{ 'buyer' if role == 'buyer' else 'farmer' }}">
+                {{ '🌾' if role == 'farmer' else '🛒' }}
+            </div>
+
+            <!-- Heading -->
+            <h1>{{ role|capitalize }} access</h1>
+
+            <!-- Description -->
+            <p class="form-sub">
+                {% if role == 'farmer' %}
+                    Log in to update today's harvest, check cashew prices,
+                    connect with buyers, or create an account to start
+                    listing your cashews.
+                {% else %}
+                    Log in to browse farmers and their harvests, compare
+                    quantities and quality, or create an account to start
+                    sourcing cashews.
+                {% endif %}
+            </p>
+
+            <!-- Account actions -->
+            <div class="role-actions">
+
+                <a class="btn-primary full"
+                   href="{{ url_for('register', role=role) }}">
+                    Create account
+                </a>
+
+                <a class="btn-ghost full"
+                   href="{{ url_for('login', role=role) }}">
+                    Log in
+                </a>
+
+            </div>
+
+            <!-- Additional information -->
+            <div class="divider"></div>
+
+            <p class="demo-hint">
+                Join AgriCashew and connect directly with the cashew community.
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
