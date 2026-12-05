@@ -1,0 +1,56 @@
+from database.connection import DatabaseConnection, query
+
+
+class AuthQueries:
+    """Everything about accounts: sign up and log in."""
+
+    @staticmethod
+    def userExists(username, phone):
+        """Returns 'username', 'phone' or None - whichever is already taken."""
+        if query("SELECT 1 AS found FROM users WHERE username=%s", (username,), one=True):
+            return "username"
+        if query("SELECT 1 AS found FROM users WHERE phone=%s", (phone,), one=True):
+            return "phone"
+        return None
+
+    @staticmethod
+    def createAccount(role, name, phone, address, experience, username, password_hash):
+        """Creates the users row AND the farmers/buyers row together.
+        If the second insert fails, the first one is rolled back (all-or-nothing)."""
+        connection = DatabaseConnection()
+        cursor = connection.cursor()
+        try:
+            cursor.execute(
+                "INSERT INTO users(username, hash_password, role, phone) VALUES(%s,%s,%s,%s)",
+                (username, password_hash, role, phone))
+            user_id = cursor.lastrowid
+            if role == "FARMER":
+                cursor.execute(
+                    "INSERT INTO farmers(user_id, farmer_code, full_name, address, experience_years) "
+                    "VALUES(%s,%s,%s,%s,%s)",
+                    (user_id, f"F{user_id:03d}", name, address, experience))
+            else:
+                cursor.execute(
+                    "INSERT INTO buyers(user_id, buyer_code, full_name, address, experience_years) "
+                    "VALUES(%s,%s,%s,%s,%s)",
+                    (user_id, f"B{user_id:03d}", name, address, experience))
+            connection.commit()
+            return user_id
+        except Exception:
+            connection.rollback()
+            raise
+        finally:
+            cursor.close()
+            connection.close()
+
+    @staticmethod
+    def getLoginUser(username, role):
+        return query(
+            "SELECT user_id, username, hash_password, role, is_active FROM users "
+            "WHERE username=%s AND role=%s", (username, role), one=True)
+
+    @staticmethod
+    def phoneTaken(phone, user_id):
+        """True if ANOTHER account already uses this phone number."""
+        return query("SELECT 1 AS found FROM users WHERE phone=%s AND user_id != %s",
+                     (phone, user_id), one=True) is not None
