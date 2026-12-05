@@ -1,0 +1,1309 @@
+
+/* ==========================================
+   AGRICASHEW BACKGROUND IMAGES
+========================================== */
+
+/* ==========================================
+   1. HOMEPAGE BACKGROUND
+========================================== */
+
+.scene.landing {
+    position: relative;
+    min-height: 100vh;
+    width: 100%;
+    overflow: hidden;
+
+    background:
+        linear-gradient(
+            rgba(10, 35, 15, 0.55),
+            rgba(10, 35, 15, 0.55)
+        ),
+        url("/static/images/home-farm.jpg");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: scroll;
+}
+
+/* Hide old SVG illustration on homepage */
+.scene.landing .scene-art {
+    display: none !important;
+}
+
+/* Homepage overlay */
+.scene.landing .scene-shade {
+    display: none;
+}
+
+/* Homepage content */
+.scene.landing .scene-content {
+    position: relative;
+    z-index: 2;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Homepage header */
+.landing .topbar {
+    padding: 1.5rem 2.5rem;
+}
+
+/* Logo */
+.landing .brand,
+.landing .brand:visited {
+    color: white;
+    text-decoration: none;
+    font-size: 1.5rem;
+}
+
+/* Hero content */
+.landing .hero-body {
+    width: 100%;
+    max-width: 950px;
+    margin: auto 0 0;
+    padding: 3rem 2.5rem 4rem;
+}
+
+/* Heading */
+.landing h1 {
+    color: white;
+    font-size: clamp(2.5rem, 5vw, 4.2rem);
+    line-height: 1.15;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.4);
+}
+
+/* Subtitle */
+.landing .eyebrow-free {
+    color: #F5D58A;
+    font-weight: 700;
+    font-size: 1rem;
+}
+
+.landing .hero-sub {
+    color: white;
+    font-size: 1.1rem;
+    line-height: 1.8;
+    max-width: 700px;
+}
+
+/* ==========================================
+   2. FARMER AND BUYER CARDS
+========================================== */
+
+.landing .choice-row {
+    display: flex;
+    gap: 1.2rem;
+    margin-top: 2rem;
+    flex-wrap: wrap;
+}
+
+.landing .choice-card,
+.landing .choice-card:visited {
+    flex: 1 1 280px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+
+    padding: 1.5rem;
+    border-radius: 15px;
+
+    background: rgba(255, 252, 245, 0.96);
+    color: #2C2317;
+    text-decoration: none;
+
+    box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+    transition: 0.3s ease;
+}
+
+.landing .choice-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+}
+
+.landing .choice-icon {
+    font-size: 2rem;
+}
+
+.landing .choice-title {
+    font-family: 'Fraunces', serif;
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: #33502E;
+}
+
+.landing .choice-desc {
+    color: #665D4B;
+    font-size: 0.9rem;
+    line-height: 1.6;
+}
+
+.landing .choice-cta {
+    color: #33502E;
+    font-weight: 700;
+    margin-top: 0.5rem;
+}
+
+.landing .choice-card.alt .choice-title,
+.landing .choice-card.alt .choice-cta {
+    color: #A33C27;
+}
+
+/* ==========================================
+   3. FARMER DASHBOARD BACKGROUND
+========================================== */
+
+.farmer-dashboard {
+    min-height: 100vh;
+
+    background:
+        linear-gradient(
+            rgba(15, 40, 20, 0.55),
+            rgba(15, 40, 20, 0.65)
+        ),
+        url("/static/images/farmer-dashboard.jpg");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+}
+
+.farmer-dashboard .dash-header {
+    background: rgba(255, 252, 245, 0.95);
+    backdrop-filter: blur(10px);
+}
+
+.farmer-dashboard .wide-card,
+.farmer-dashboard .stat-card {
+    background: rgba(255, 252, 245, 0.95);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.5);
+    border-radius: 14px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.18);
+}
+
+/* ==========================================
+   4. BUYER DASHBOARD BACKGROUND
+========================================== */
+
+.buyer-dashboard {
+    min-height: 100vh;
+
+    background:
+        linear-gradient(
+            rgba(30, 35, 15, 0.55),
+            rgba(30, 35, 15, 0.65)
+        ),
+        url("/static/images/buyer-background.jpg");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+}
+
+.buyer-dashboard .dash-header {
+    background: rgba(255, 252, 245, 0.95);
+    backdrop-filter: blur(10px);
+}
+
+.buyer-dashboard .wide-card,
+.buyer-dashboard .stat-card {
+    background: rgba(255, 252, 245, 0.95);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.5);
+    border-radius: 14px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.18);
+}
+
+/* ==========================================
+   5. RESPONSIVE DESIGN
+========================================== */
+
+@media (max-width: 768px) {
+    .landing .topbar {
+        padding: 1rem 1.2rem;
+    }
+
+    .landing .hero-body {
+        padding: 2rem 1.2rem 3rem;
+    }
+
+    .landing .choice-row {
+        flex-direction: column;
+    }
+
+    .farmer-dashboard,
+    .buyer-dashboard {
+        background-attachment: scroll;
+    }
+}
+
+@media (max-width: 480px) {
+    .landing h1 {
+        font-size: 2.4rem;
+    }
+
+    .landing .hero-sub {
+        font-size: 0.95rem;
+    }
+
+    .landing .choice-card {
+        padding: 1.2rem;
+    }
+}
+
+/* ==========================================
+   FARMER / BUYER ACCESS PAGE
+========================================== */
+
+.scene.access-page {
+    min-height: 100vh;
+    position: relative;
+}
+
+.access-page .scene-content {
+    min-height: 100vh;
+    position: relative;
+    z-index: 2;
+}
+
+.access-page .center-wrap {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 2rem 1rem;
+}
+
+.access-page .glass-card {
+    width: 100%;
+    max-width: 480px;
+    padding: 2rem;
+    border-radius: 18px;
+
+    background: rgba(255, 252, 245, 0.96);
+    color: #2C2317;
+
+    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.3);
+}
+
+.access-page .glass-card h1 {
+    color: #33502E;
+    font-size: 2rem;
+}
+
+.access-page .form-sub {
+    color: #665D4B;
+    line-height: 1.7;
+}
+
+.access-page .role-actions {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1.5rem;
+    flex-wrap: wrap;
+}
+
+.access-page .role-actions a {
+    flex: 1;
+    text-align: center;
+    text-decoration: none;
+}
+
+.access-page .back-link {
+    margin-bottom: 1rem;
+}
+
+/* ==========================================
+   AGRICASHEW - ROLE ACCESS PAGE
+========================================== */
+
+.access-page {
+    min-height: calc(100vh - 80px);
+    display: flex;
+    flex-direction: column;
+}
+
+/* Center the access card */
+.access-page .center-wrap {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 2rem 1rem;
+}
+
+/* Access card */
+.access-page .glass-card {
+    width: 100%;
+    max-width: 480px;
+
+    padding: 2.2rem;
+    border-radius: 18px;
+
+    background: rgba(255, 252, 245, 0.97);
+    color: #2C2317;
+
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.30);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+}
+
+/* Card heading */
+.access-page .glass-card h1 {
+    color: #33502E;
+    font-size: 2rem;
+    margin: 0.8rem 0;
+}
+
+/* Description */
+.access-page .form-sub {
+    color: #665D4B;
+    font-size: 0.92rem;
+    line-height: 1.7;
+}
+
+/* Back link */
+.access-page .back-link {
+    display: inline-flex;
+    color: #33502E;
+    text-decoration: none;
+    font-weight: 600;
+    margin-bottom: 1.2rem;
+}
+
+.access-page .back-link:hover {
+    text-decoration: underline;
+}
+
+/* Role icon */
+.access-page .role-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 2rem;
+    background: #33502E;
+    color: white;
+
+    margin-bottom: 1rem;
+}
+
+.access-page .role-icon.buyer {
+    background: #A33C27;
+}
+
+/* Action buttons */
+.access-page .role-actions {
+    display: flex;
+    gap: 0.8rem;
+    margin-top: 1.5rem;
+    flex-wrap: wrap;
+}
+
+.access-page .role-actions a {
+    flex: 1 1 150px;
+    min-height: 44px;
+    text-align: center;
+    text-decoration: none;
+    justify-content: center;
+}
+
+/* Create account button */
+.access-page .role-actions .btn-primary {
+    background: #33502E;
+    color: white;
+    border-radius: 8px;
+    padding: 0.8rem 1rem;
+}
+
+.access-page .role-actions .btn-primary:hover {
+    background: #4F7247;
+}
+
+/* Login button */
+.access-page .role-actions .btn-ghost {
+    background: transparent;
+    color: #33502E;
+    border: 1px solid #33502E;
+    border-radius: 8px;
+    padding: 0.8rem 1rem;
+}
+
+.access-page .role-actions .btn-ghost:hover {
+    background: #E9F0E5;
+}
+
+/* Bottom information */
+.access-page .demo-hint {
+    color: #7C7156;
+    font-size: 0.8rem;
+    line-height: 1.5;
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+    .access-page .glass-card {
+        padding: 1.4rem;
+    }
+
+    .access-page .role-actions {
+        flex-direction: column;
+    }
+
+    .access-page .role-actions a {
+        width: 100%;
+    }
+}
+
+/* ==========================================
+   AGRICASHEW LOGIN PAGE DESIGN
+========================================== */
+
+.login-page {
+    min-height: calc(100vh - 75px);
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Center login form */
+.login-page .center-wrap {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+}
+
+/* Login card */
+.login-page .login-card {
+    width: 100%;
+    max-width: 470px;
+    padding: 2.2rem;
+
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+
+    background: rgba(255, 252, 245, 0.97);
+    color: #2C2317;
+
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    border-radius: 18px;
+
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+}
+
+/* Back link */
+.login-page .back-link {
+    color: #33502E;
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 700;
+    margin-bottom: 0.3rem;
+}
+
+.login-page .back-link:hover {
+    text-decoration: underline;
+}
+
+/* Role icon */
+.login-page .role-icon {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background: #33502E;
+    color: white;
+    font-size: 1.8rem;
+}
+
+.login-page .role-icon.buyer {
+    background: #A33C27;
+}
+
+/* Heading */
+.login-page .login-card h1 {
+    color: #33502E;
+    font-size: 2rem;
+    margin: 0;
+}
+
+/* Description */
+.login-page .form-sub {
+    color: #756A56;
+    font-size: 0.9rem;
+    line-height: 1.6;
+}
+
+/* Input fields */
+.login-page .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    width: 100%;
+}
+
+.login-page .field-label {
+    color: #40392D;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.login-page input {
+    width: 100%;
+    min-height: 46px;
+    padding: 0.75rem 0.9rem;
+
+    background: #FFFFFF;
+    color: #2C2317;
+
+    border: 1px solid #DED0AF;
+    border-radius: 8px;
+
+    font-size: 0.9rem;
+    outline: none;
+}
+
+.login-page input:focus {
+    border-color: #33502E;
+    box-shadow: 0 0 0 3px rgba(51, 80, 46, 0.12);
+}
+
+/* Login button */
+.login-page .login-button {
+    width: 100%;
+    min-height: 47px;
+
+    background: #33502E;
+    color: white;
+
+    border: none;
+    border-radius: 8px;
+
+    font-size: 1rem;
+    font-weight: 700;
+
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.login-page .login-button:hover {
+    background: #4F7247;
+    transform: translateY(-2px);
+}
+
+/* Registration information */
+.login-page .demo-hint {
+    color: #756A56;
+    font-size: 0.85rem;
+    text-align: center;
+}
+
+.login-page .inline-link {
+    color: #33502E;
+    font-weight: 700;
+    text-decoration: underline;
+}
+
+/* Mobile responsive */
+@media (max-width: 600px) {
+    .login-page .login-card {
+        padding: 1.5rem;
+    }
+
+    .login-page .login-card h1 {
+        font-size: 1.7rem;
+    }
+
+    .login-page .center-wrap {
+        padding: 1.2rem;
+    }
+}
+
+/* ==========================================
+   AGRICASHEW - REGISTRATION PAGE
+========================================== */
+
+.signup-page {
+    min-height: calc(100vh - 75px);
+    width: 100%;
+}
+
+/* Center registration form */
+.signup-page .center-wrap {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 2rem 1rem;
+}
+
+/* Registration card */
+.signup-page .signup-card {
+    width: 100%;
+    max-width: 760px;
+    padding: 2.2rem;
+
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+
+    background: rgba(255, 252, 245, 0.97);
+    color: #2C2317;
+
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    border-radius: 18px;
+
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+}
+
+/* Back link */
+.signup-page .back-link {
+    color: #33502E;
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.signup-page .back-link:hover {
+    text-decoration: underline;
+}
+
+/* Role icon */
+.signup-page .role-icon {
+    width: 55px;
+    height: 55px;
+    border-radius: 50%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #33502E;
+    color: white;
+    font-size: 1.8rem;
+}
+
+.signup-page .role-icon.buyer {
+    background: #A33C27;
+}
+
+/* Main heading */
+.signup-page .signup-card h1 {
+    color: #33502E;
+    font-size: 2rem;
+    margin: 0;
+}
+
+/* Description */
+.signup-page .form-sub {
+    color: #756A56;
+    font-size: 0.9rem;
+    line-height: 1.6;
+}
+
+/* Section headings */
+.signup-page .signup-section-title {
+    color: #33502E;
+    font-family: 'Public Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    margin: 0.3rem 0;
+}
+
+/* Field layout */
+.signup-page .field-row {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-end;
+    flex-wrap: wrap;
+}
+
+.signup-page .field {
+    flex: 1 1 220px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+}
+
+/* Labels */
+.signup-page .field-label {
+    color: #40392D;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+/* Inputs */
+.signup-page input {
+    width: 100%;
+    min-height: 45px;
+    padding: 0.75rem 0.9rem;
+
+    border: 1px solid #DED0AF;
+    border-radius: 8px;
+
+    background: #FFFFFF;
+    color: #2C2317;
+    font-size: 0.88rem;
+}
+
+.signup-page input:focus {
+    outline: none;
+    border-color: #33502E;
+    box-shadow: 0 0 0 3px rgba(51, 80, 46, 0.12);
+}
+
+/* Phone number helper */
+.signup-page .username-row {
+    align-items: flex-end;
+}
+
+.signup-page .username-row .field {
+    flex: 1 1 350px;
+}
+
+/* Use phone number button */
+.signup-page .btn-linklike {
+    align-self: flex-end;
+    padding: 0.7rem 0;
+    margin-bottom: 0.15rem;
+
+    color: #33502E;
+    background: transparent;
+    border: none;
+
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.signup-page .btn-linklike:hover {
+    text-decoration: underline;
+}
+
+/* Create account button */
+.signup-page .signup-button {
+    width: 100%;
+    min-height: 48px;
+    margin-top: 0.5rem;
+
+    background: #33502E;
+    color: white;
+
+    border: none;
+    border-radius: 8px;
+
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+
+    transition: background 0.2s, transform 0.2s;
+}
+
+.signup-page .signup-button:hover {
+    background: #4F7247;
+    transform: translateY(-2px);
+}
+
+/* Bottom login information */
+.signup-page .demo-hint {
+    color: #756A56;
+    text-align: center;
+    font-size: 0.85rem;
+}
+
+.signup-page .inline-link {
+    color: #33502E;
+    font-weight: 700;
+    text-decoration: underline;
+}
+
+/* Divider */
+.signup-page .divider {
+    width: 100%;
+    height: 1px;
+    background: #DED0AF;
+    margin: 0.3rem 0;
+}
+
+/* Mobile responsive */
+@media (max-width: 600px) {
+
+    .signup-page .signup-card {
+        padding: 1.4rem;
+    }
+
+    .signup-page .field-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .signup-page .field {
+        width: 100%;
+        flex-basis: auto;
+    }
+
+    .signup-page .username-row .btn-linklike {
+        align-self: flex-start;
+        margin-top: -0.5rem;
+    }
+
+    .signup-page .signup-card h1 {
+        font-size: 1.65rem;
+    }
+}
+
+/* =====================================
+   SMALL AND CENTERED REGISTRATION FORM
+===================================== */
+
+/* Center the registration form */
+.center-wrap {
+    width: 100%;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 25px 15px;
+}
+
+/* Registration form box */
+.center-wrap form.glass-card.wide {
+    width: 100% !important;
+    max-width: 650px !important;
+    margin: 20px auto;
+    padding: 25px 30px !important;
+    gap: 12px !important;
+    border-radius: 16px;
+    background: rgba(255, 252, 245, 0.97);
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.25);
+}
+
+/* Form heading */
+.glass-card h1 {
+    font-size: 1.8rem;
+    margin-bottom: 5px;
+    color: #33502E;
+}
+
+/* Description */
+.glass-card .form-sub {
+    font-size: 0.88rem;
+    line-height: 1.5;
+    margin-bottom: 8px;
+}
+
+/* Input labels */
+.glass-card .field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+/* Label text */
+.glass-card .field-label {
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+/* Input fields */
+.glass-card input {
+    width: 100%;
+    height: 43px;
+    padding: 10px 12px;
+    font-size: 0.88rem;
+    border: 1px solid #DED0AF;
+    border-radius: 7px;
+}
+
+/* Two-column fields */
+.glass-card .field-row {
+    display: flex;
+    gap: 12px;
+    align-items: flex-end;
+    width: 100%;
+}
+
+.glass-card .field-row .field {
+    flex: 1;
+    min-width: 0;
+}
+
+/* Divider */
+.glass-card .divider {
+    margin: 5px 0;
+}
+
+/* Submit button */
+.glass-card .btn-primary {
+    min-height: 43px;
+    font-size: 0.9rem;
+    border-radius: 7px;
+}
+
+/* Bottom login text */
+.glass-card .demo-hint {
+    font-size: 0.82rem;
+    margin-top: 5px;
+}
+
+/* Mobile responsive */
+@media (max-width: 600px) {
+    .center-wrap {
+        padding: 15px 10px;
+    }
+
+    .center-wrap form.glass-card.wide {
+        max-width: 100% !important;
+        padding: 20px 16px !important;
+    }
+
+    .glass-card .field-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+    }
+
+    .glass-card h1 {
+        font-size: 1.5rem;
+    }
+}
+
+/* Remove unnecessary gaps in registration form */
+
+.center-wrap {
+    align-items: flex-start;
+    padding: 25px 15px;
+}
+
+.center-wrap form.glass-card.wide {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start !important;
+    align-items: stretch;
+    gap: 12px !important;
+    height: auto !important;
+    min-height: unset !important;
+    max-width: 650px !important;
+    margin: 10px auto;
+    padding: 25px 30px !important;
+}
+
+/* Remove extra spacing around fields */
+.glass-card .field {
+    flex: none;
+    margin: 0 !important;
+    gap: 5px;
+}
+
+/* Keep contact and experience fields together */
+.glass-card .field-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    margin: 0 !important;
+}
+
+/* Input height */
+.glass-card input {
+    height: 43px;
+    margin: 0;
+}
+
+/* Address and divider spacing */
+.glass-card .divider {
+    margin: 5px 0 !important;
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+    .center-wrap form.glass-card.wide {
+        padding: 20px 16px !important;
+    }
+
+    .glass-card .field-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
+
+/* ==========================================
+   FARMER DASHBOARD - COMPLETE DESIGN
+========================================== */
+
+body:has(.farmer-dashboard) {
+    background: #e8e5d8;
+}
+
+.farmer-dashboard {
+    min-height: 100vh;
+    background:
+        linear-gradient(
+            rgba(18, 39, 19, 0.65),
+            rgba(18, 39, 19, 0.72)
+        ),
+        url("/static/images/farmer-dashboard.jpg");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+}
+
+/* Header */
+.farmer-dashboard .dash-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+
+    padding: 18px 30px;
+    background: rgba(255, 252, 245, 0.96);
+    border-bottom: 1px solid #DED0AF;
+}
+
+/* Dashboard brand */
+.farmer-dashboard .brand {
+    color: #33502E;
+    font-family: 'Fraunces', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+/* User information */
+.farmer-dashboard .dash-who {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+/* Dashboard grid */
+.farmer-dashboard .dash-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    padding: 25px;
+    align-items: start;
+}
+
+/* Dashboard cards */
+.farmer-dashboard .stat-card,
+.farmer-dashboard .wide-card {
+    min-width: 0;
+    padding: 20px;
+
+    background: rgba(255, 252, 245, 0.96);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    border-radius: 14px;
+
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.18);
+}
+
+/* Wide cards */
+.farmer-dashboard .wide-card {
+    grid-column: span 2;
+}
+
+.farmer-dashboard .wide-card.span-full {
+    grid-column: 1 / -1;
+}
+
+/* Card headings */
+.farmer-dashboard .card-head {
+    color: #33502E;
+    font-weight: 700;
+    margin-bottom: 15px;
+}
+
+/* Buttons */
+.farmer-dashboard .btn-primary {
+    background: #33502E;
+    color: white;
+    border-radius: 7px;
+}
+
+.farmer-dashboard .btn-primary:hover {
+    background: #4F7247;
+}
+
+.farmer-dashboard .btn-ghost {
+    background: white;
+    color: #33502E;
+    border: 1px solid #DED0AF;
+}
+
+/* Tables */
+.farmer-dashboard table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.farmer-dashboard th,
+.farmer-dashboard td {
+    padding: 10px 8px;
+    text-align: left;
+    border-bottom: 1px solid #DED0AF;
+}
+
+/* Loading */
+.farmer-dashboard .loading-screen {
+    color: white;
+    font-weight: 600;
+}
+
+/* Mobile */
+@media (max-width: 900px) {
+    .farmer-dashboard .dash-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding: 18px;
+    }
+
+    .farmer-dashboard .wide-card {
+        grid-column: span 2;
+    }
+}
+
+@media (max-width: 600px) {
+    .farmer-dashboard {
+        background-attachment: scroll;
+    }
+
+    .farmer-dashboard .dash-grid {
+        grid-template-columns: 1fr;
+        padding: 12px;
+    }
+
+    .farmer-dashboard .stat-card,
+    .farmer-dashboard .wide-card {
+        grid-column: 1;
+    }
+
+    .farmer-dashboard .dash-header {
+        padding: 15px;
+    }
+
+    .farmer-dashboard .dash-who {
+        flex-wrap: wrap;
+    }
+}
+/* Farmer Dashboard Background */
+body:has(.farmer-dashboard) {
+    min-height: 100vh;
+    margin: 0;
+    background:
+        linear-gradient(
+            rgba(15, 35, 20, 0.45),
+            rgba(15, 35, 20, 0.55)
+        ),
+        url("/static/images/farmer-dashboard.jpg");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+}
+
+/* Dashboard container */
+.farmer-dashboard {
+    min-height: 100vh;
+    background: transparent !important;
+}
+
+/* Dashboard cards */
+.farmer-dashboard .stat-card,
+.farmer-dashboard .wide-card {
+    background: rgba(255, 252, 242, 0.94);
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+/* ==================================================
+   FINAL DASHBOARD BACKGROUND OVERRIDES
+   Keep these rules at the very end of style.css
+================================================== */
+
+/* Farmer dashboard photo background */
+body:has(.farmer-dashboard) {
+    min-height: 100vh;
+    margin: 0;
+    background-image:
+        linear-gradient(
+            rgba(15, 35, 20, 0.40),
+            rgba(15, 35, 20, 0.50)
+        ),
+        url("/static/images/farmer-dashboard.jpg");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+}
+
+.farmer-dashboard {
+    width: 100%;
+    min-height: 100vh;
+    background: transparent !important;
+}
+
+/* Buyer dashboard photo background */
+body:has(.buyer-dashboard) {
+    min-height: 100vh;
+    margin: 0;
+    background-image:
+        linear-gradient(
+            rgba(30, 35, 15, 0.40),
+            rgba(30, 35, 15, 0.50)
+        ),
+        url("/static/images/buyer-background.jpg");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+}
+
+.buyer-dashboard {
+    width: 100%;
+    min-height: 100vh;
+    background: transparent !important;
+}
+
+/* Keep dashboard cards readable over the photographs */
+.farmer-dashboard .stat-card,
+.farmer-dashboard .wide-card,
+.buyer-dashboard .stat-card,
+.buyer-dashboard .wide-card {
+    background: rgba(255, 252, 245, 0.94);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    border-radius: 16px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+.farmer-dashboard .dash-header,
+.buyer-dashboard .dash-header {
+    background: rgba(255, 252, 245, 0.96);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+@media (max-width: 768px) {
+    body:has(.farmer-dashboard),
+    body:has(.buyer-dashboard) {
+        background-attachment: scroll;
+    }
+}
