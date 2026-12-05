@@ -1,0 +1,40 @@
+{# small reusable pieces - import with:  {% from "_macros.html" import grade, status, stars, csrf %} #}
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+
+{% macro grade(g) %}<span class="grade-dot" data-grade="{{ g }}">{{ g }}</span>{% endmacro %}
+
+{% macro stars(n) %}{% set v = (n or 0)|round|int %}<span class="stars" aria-label="{{ v }} out of 5">{{ '★' * v }}{{ '☆' * (5 - v) }}</span>{% endmacro %}
+
+{% macro status(value) %}
+  {% set v = value|lower %}
+  <span class="status-badge {{ 'accepted' if v in ['accepted','approved','available'] else ('rejected' if v in ['rejected','unavailable'] else 'pending') }}">{{ value }}</span>
+{% endmacro %}
+
+{% macro weather_box(weather) %}
+  {% if weather %}
+    <div class="weather-main">{{ weather.temp }}°C <span>{{ weather.text }}</span></div>
+    <div class="stat-foot">{{ weather.place }} · humidity {{ weather.humidity }}%{% if weather.wind is not none %} · wind {{ weather.wind }} km/h{% endif %}{% if weather.rain is not none %} · rain {{ weather.rain }} mm{% endif %}{% if weather.source == 'saved' %} · from saved data{% endif %}</div>
+  {% else %}
+    <p class="empty-note">Couldn't find weather for that place. Try just the town name.</p>
+  {% endif %}
+{% endmacro %}
+
+{% macro price_box(prices, unit, kg_url, ton_url) %}
+  <div class="stat-head">&#128176; Today's cashew price
+    <span class="unit-toggle push"><a href="{{ kg_url }}" class="{{ 'on' if unit == 'kg' }}">per kg</a><a href="{{ ton_url }}" class="{{ 'on' if unit == 'ton' }}">per ton</a></span>
+  </div>
+  {% if prices %}
+  <table class="price-table">
+    <thead><tr><th>Quality</th><th>Price / {{ unit }}</th></tr></thead>
+    <tbody>
+    {% for p in prices %}
+      <tr><td>{{ grade(p.quality_grade) }} Grade {{ p.quality_grade }}</td>
+          <td>{{ (p.price_per_kg if unit == 'kg' else p.price_per_ton)|inr }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <div class="stat-foot">Updated {{ prices[0].price_date|fmt_date }}</div>
+  {% else %}
+    <p class="empty-note">No prices published yet.</p>
+  {% endif %}
+{% endmacro %}
