@@ -1,0 +1,24 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="scene landing">
+
+    <div class="scene-shade"></div>
+
+    <div class="scene-content">
+
+        <header class="topbar">
+            <a class="brand light" href="{{ url_for('home') }}">
+                &#127793; AgriCashew
+            </a>
+        </header>
+
+        {% block scene_body %}{% endblock %}
+
+    </div>
+
+</div>
+
+{% endblock %}
