@@ -1,0 +1,128 @@
+import json
+import secrets
+import time
+from functools import wraps
+from urllib.parse import quote
+from urllib.request import urlopen
+
+from flask import flash, redirect, session, url_for
+
+from database import MarketQueries
+
+
+# ------------------------------------------------------------------
+#  CSRF - stops other websites from submitting your forms for you
+# ------------------------------------------------------------------
+def csrf_token():
+    """Every <form method="post"> in the templates includes this as a hidden field."""
+    if "csrf_token" not in session:
+        session["csrf_token"] = secrets.token_urlsafe(32)
+    return session["csrf_token"]
+
+
+def csrf_ok(submitted):
+    expected = session.get("csrf_token", "")
+    return bool(expected) and secrets.compare_digest(expected.encode(), (submitted or "").encode())
+
+
+# ------------------------------------------------------------------
+#  Login guard: put @login_required("FARMER") above a route
+# ------------------------------------------------------------------
+def login_required(role):
+    def decorator(view):
+        @wraps(view)
+        def wrapper(*args, **kwargs):
+            if not session.get("id") or session.get("role") != role:
+                flash(f"Please log in as a {role.lower()} to continue.", "info")
+                return redirect(url_for("login", role=role.lower()))
+            return view(*args, **kwargs)
+        return wrapper
+    return decorator
+
+
+# ------------------------------------------------------------------
+#  Weather: live from Open-Meteo, falls back to the saved weather table
+# ------------------------------------------------------------------
+WMO = {
+    0: "Clear sky", 1: "Mostly clear", 2: "Partly cloudy", 3: "Overcast", 45: "Fog", 48: "Fog",
+    51: "Light drizzle", 53: "Drizzle", 55: "Heavy drizzle", 61: "Light rain", 63: "Rain", 65: "Heavy rain",
+    80: "Rain showers", 81: "Rain showers", 82: "Violent showers", 95: "Thunderstorm", 96: "Thunderstorm",
+    99: "Thunderstorm",
+}
+_cache = {}          # place -> (time, data): don't call the weather service on every page load
+CACHE_SECONDS = 900
+
+
+def live_weather(place):
+    key = place.lower()
+    hit = _cache.get(key)
+    if hit and time.time() - hit[0] < CACHE_SECONDS:
+        return hit[1]
+    try:
+        geo = json.load(urlopen(
+            f"https://geocoding-api.open-meteo.com/v1/search?name={quote(place)}&count=1&language=en&format=json",
+            timeout=4))
+        if not geo.get("results"):
+            return None
+        g = geo["results"][0]
+        w = json.load(urlopen(
+            f"https://api.open-meteo.com/v1/forecast?latitude={g['latitude']}&longitude={g['longitude']}"
+            "&current=temperature_2m,relative_humidity_2m,wind_speed_10m,precipitation,weather_code&timezone=auto",
+            timeout=4))
+        c = w["current"]
+        data = {"place": ", ".join(x for x in (g.get("name"), g.get("admin1")) if x),
+                "temp": c["temperature_2m"], "humidity": c["relative_humidity_2m"], "wind": c["wind_speed_10m"],
+                "rain": c["precipitation"], "text": WMO.get(c["weather_code"], "Current conditions"), "source": "live"}
+        _cache[key] = (time.time(), data)
+        return data
+    except Exception:
+        return None
+
+
+def get_weather(address):
+    """address like 'Srikakulam, Andhra Pradesh' -> weather dict, or None."""
+    place = (address or "").split(",")[0].strip()
+    if not place:
+        return None
+    data = live_weather(place)
+    if data:
+        return data
+    row = MarketQueries.storedWeather(place)
+    if row:
+        return {"place": place, "temp": row["temperature_c"], "humidity": row["humidity_percent"], "wind": None,
+                "rain": row["rainfall_mm"], "text": row["condition_text"], "source": "saved"}
+    return None
+
+
+# ------------------------------------------------------------------
+#  Small formatters used by the templates
+# ------------------------------------------------------------------
+def fmt_date(value):
+    return str(value or "")[:10]
+
+
+def number(value):
+    """250.50 -> '250.5'   180.0 -> '180'"""
+    try:
+        return f"{float(value):.2f}".rstrip("0").rstrip(".")
+    except (TypeError, ValueError):
+        return ""
+
+
+def inr(value):
+    """875000 -> '₹8,75,000' (Indian digit grouping)"""
+    try:
+        n = int(round(float(value)))
+    except (TypeError, ValueError):
+        return ""
+    s = str(abs(n))
+    if len(s) > 3:
+        head, tail = s[:-3], s[-3:]
+        parts = []
+        while len(head) > 2:
+            parts.insert(0, head[-2:])
+            head = head[:-2]
+        if head:
+            parts.insert(0, head)
+        s = ",".join(parts) + "," + tail
+    return ("-" if n < 0 else "") + "₹" + s
