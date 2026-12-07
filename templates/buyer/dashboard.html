@@ -1,135 +1,611 @@
+
 {% extends "base.html" %}
-{% from "_macros.html" import csrf, grade, stars, status, weather_box, price_box %}
-{% block title %}Buyer dashboard - AgriCashew{% endblock %}
+
+{% block title %}Buyer Dashboard - AgriCashew{% endblock %}
+
 {% block content %}
+
 <div class="dash">
-  <header class="dash-header">
-    <a class="brand" href="{{ url_for('home') }}">&#127793; AgriCashew</a>
-    <div class="dash-who">
-      <span class="role-pill buyer">Buyer</span>
-      <div><div class="dash-name">{{ me.full_name }}</div><div class="dash-sub">{{ me.buyer_code }} · {{ me.address }}</div></div>
-      <a class="btn-ghost small" href="{{ url_for('logout') }}">Log out</a>
-    </div>
-  </header>
 
-  <div class="dash-grid">
+    <!-- Dashboard Header -->
+    <header class="dash-header">
 
-    <div class="stat-card">
-      <div class="stat-head">&#127780;&#65039; Today's weather</div>
-      {{ weather_box(weather) }}
-    </div>
+        <a class="brand" href="{{ url_for('home') }}">
+            &#127793; AgriCashew
+        </a>
 
-    <div class="stat-card">
-      {{ price_box(prices, unit, url_for('buyer_dashboard', unit='kg'), url_for('buyer_dashboard', unit='ton')) }}
-    </div>
+        <div class="dash-who">
 
-    {# ---------- my details ---------- #}
-    <div class="wide-card" id="profile">
-      <div class="card-head"><div>&#9999;&#65039; My details</div>
-        {% if not editing %}<a class="btn-ghost small" href="{{ url_for('buyer_dashboard', edit=1, _anchor='profile') }}">Edit</a>{% endif %}
-      </div>
-      {% if editing %}
-      <form class="inline-form" method="post" action="{{ url_for('buyer_profile') }}">
-        {{ csrf() }}
-        <div class="field-row">
-          <label class="field"><span class="field-label">Name</span><input name="full_name" required maxlength="100" value="{{ me.full_name }}"></label>
-          <label class="field"><span class="field-label">Contact number</span><input name="phone" required maxlength="10" pattern="[0-9]{10}" value="{{ me.phone }}"></label>
-        </div>
-        <div class="field-row">
-          <label class="field"><span class="field-label">Address</span><input name="address" required maxlength="255" value="{{ me.address }}"></label>
-          <label class="field"><span class="field-label">Experience (years)</span><input name="experience_years" type="number" min="0" max="80" required value="{{ me.experience_years }}"></label>
-        </div>
-        <div class="row-actions">
-          <a class="btn-ghost small" href="{{ url_for('buyer_dashboard') }}">Cancel</a>
-          <button type="submit" class="btn-primary small">Save</button>
-        </div>
-      </form>
-      {% else %}
-      <div class="profile-view">
-        <div><span>Buyer ID</span><strong>{{ me.buyer_code }}</strong></div>
-        <div><span>Contact</span><strong>{{ me.phone }}</strong></div>
-        <div><span>Address</span><strong>{{ me.address }}</strong></div>
-        <div><span>Experience</span><strong>{{ me.experience_years }} years</strong></div>
-        {% if me.avg_rating %}<div><span>Farmer rating</span><strong>{{ me.avg_rating }} / 5 ({{ me.rating_count }})</strong></div>{% endif %}
-      </div>
-      {% endif %}
-    </div>
+            <span class="role-pill buyer">Buyer</span>
 
-    {# ---------- farmers and their harvest ---------- #}
-    <div class="wide-card span-full" id="farmers">
-      <div class="card-head"><div>&#127806; Farmers and their harvest</div></div>
-      <ul class="mini-list roomy">
-      {% for f in farmers %}
-        {% set c = sent_to.get(f.user_id) %}
-        <li class="contact-row stack">
-          <div class="row-top">
             <div>
-              <strong>{{ f.full_name }}</strong> <span class="muted">({{ f.farmer_code }})</span>
-              {% if f.avg_rating %}<span class="rate-chip">★ {{ f.avg_rating }}</span>{% endif %}
-              <p class="muted">&#128205; {{ f.address }} · {{ f.experience_years }} yrs farming</p>
-              {% if f.latest_quantity_kg is not none %}
-                <p class="muted">Latest harvest: {{ grade(f.latest_grade) }} <strong>{{ f.latest_quantity_kg|number }} kg</strong> on {{ f.latest_harvest_date|fmt_date }} · total logged {{ f.total_quantity_kg|number }} kg</p>
-              {% else %}
-                <p class="muted">No harvest logged yet.</p>
-              {% endif %}
-              {% if c and c.status == 'ACCEPTED' %}<p class="muted">&#128222; {{ f.phone }}</p>{% endif %}
+                <div class="dash-name">{{ me.full_name }}</div>
+                <div class="dash-sub">
+                    {{ me.buyer_code }} · {{ me.address }}
+                </div>
             </div>
-            <div class="row-actions column">
-              {% if c and c.status != 'REJECTED' %}
-                {{ status(c.status) }}
-              {% else %}
-                <form class="contact-form" method="post" action="{{ url_for('send_contact', receiver_user_id=f.user_id) }}">
-                  {{ csrf() }}
-                  <input class="mini-input" name="message" maxlength="500" placeholder="Short note (optional)">
-                  <button type="submit" class="btn-primary small">&#128222; Contact farmer</button>
+
+            <a class="btn-ghost small" href="{{ url_for('logout') }}">
+                Log out
+            </a>
+
+        </div>
+
+    </header>
+
+
+    <div class="dash-grid">
+
+        <!-- Today's Weather -->
+        <div class="stat-card">
+
+            <div class="stat-head">
+                &#127780;&#65039; Today's Weather
+            </div>
+
+            {% if weather %}
+
+                {% if weather is mapping %}
+
+                    <h3>{{ weather.get('temperature', 'N/A') }}°C</h3>
+
+                    <p>
+                        {{ weather.get('description', weather.get('condition', 'Weather information')) }}
+                    </p>
+
+                    {% if weather.get('humidity') is not none %}
+                        <p>Humidity: {{ weather.get('humidity') }}%</p>
+                    {% endif %}
+
+                {% else %}
+
+                    <p>{{ weather }}</p>
+
+                {% endif %}
+
+            {% else %}
+
+                <p class="muted">Weather information is currently unavailable.</p>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- Market Prices -->
+        <div class="stat-card">
+
+            <div class="stat-head">
+                &#128176; Today's Cashew Prices
+            </div>
+
+            <div class="row-actions">
+
+                <a class="btn-ghost small"
+                   href="{{ url_for('buyer_dashboard', unit='kg') }}">
+                    Per KG
+                </a>
+
+                <a class="btn-ghost small"
+                   href="{{ url_for('buyer_dashboard', unit='ton') }}">
+                    Per Ton
+                </a>
+
+            </div>
+
+            {% if prices %}
+
+                <div class="mini-list">
+
+                    {% for p in prices %}
+
+                        <div class="contact-row">
+
+                            <div>
+                                <strong>
+                                    Grade {{ p.quality_grade }}
+                                </strong>
+
+                                <p class="muted">
+                                    {% if unit == 'ton' %}
+                                        ₹{{ (p.price_per_kg|float * 1000)|number }} / ton
+                                    {% else %}
+                                        ₹{{ p.price_per_kg|number }} / kg
+                                    {% endif %}
+                                </p>
+                            </div>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <p class="empty-note">
+                    No market prices available today.
+                </p>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- My Details -->
+        <div class="wide-card" id="profile">
+
+            <div class="card-head">
+
+                <div>&#9999;&#65039; My Details</div>
+
+                {% if not editing %}
+
+                    <a class="btn-ghost small"
+                       href="{{ url_for('buyer_dashboard', edit=1, _anchor='profile') }}">
+                        Edit
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+
+            {% if editing %}
+
+                <form class="inline-form"
+                      method="POST"
+                      action="{{ url_for('buyer_profile') }}">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <div class="field-row">
+
+                        <label class="field">
+
+                            <span class="field-label">Name</span>
+
+                            <input type="text"
+                                   name="full_name"
+                                   required
+                                   maxlength="100"
+                                   value="{{ me.full_name }}">
+
+                        </label>
+
+
+                        <label class="field">
+
+                            <span class="field-label">Contact Number</span>
+
+                            <input type="tel"
+                                   name="phone"
+                                   required
+                                   maxlength="10"
+                                   pattern="[0-9]{10}"
+                                   value="{{ me.phone }}">
+
+                        </label>
+
+                    </div>
+
+
+                    <div class="field-row">
+
+                        <label class="field">
+
+                            <span class="field-label">Address</span>
+
+                            <input type="text"
+                                   name="address"
+                                   required
+                                   maxlength="255"
+                                   value="{{ me.address }}">
+
+                        </label>
+
+
+                        <label class="field">
+
+                            <span class="field-label">Experience (Years)</span>
+
+                            <input type="number"
+                                   name="experience_years"
+                                   min="0"
+                                   max="80"
+                                   required
+                                   value="{{ me.experience_years }}">
+
+                        </label>
+
+                    </div>
+
+
+                    <div class="row-actions">
+
+                        <a class="btn-ghost small"
+                           href="{{ url_for('buyer_dashboard') }}">
+                            Cancel
+                        </a>
+
+                        <button type="submit" class="btn-primary small">
+                            Save Changes
+                        </button>
+
+                    </div>
+
                 </form>
-              {% endif %}
-              <a class="btn-linklike" href="{{ url_for('buyer_dashboard', rate=f.farmer_id, _anchor='farmers') }}">Rate this farmer</a>
+
+
+            {% else %}
+
+                <div class="profile-view">
+
+                    <div>
+                        <span>Buyer ID</span>
+                        <strong>{{ me.buyer_code }}</strong>
+                    </div>
+
+                    <div>
+                        <span>Contact</span>
+                        <strong>{{ me.phone }}</strong>
+                    </div>
+
+                    <div>
+                        <span>Address</span>
+                        <strong>{{ me.address }}</strong>
+                    </div>
+
+                    <div>
+                        <span>Experience</span>
+                        <strong>{{ me.experience_years }} years</strong>
+                    </div>
+
+                    {% if me.avg_rating %}
+
+                        <div>
+                            <span>Farmer Rating</span>
+                            <strong>
+                                {{ me.avg_rating }} / 5
+                                ({{ me.rating_count }})
+                            </strong>
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- Farmers and Harvest -->
+        <div class="wide-card span-full" id="farmers">
+
+            <div class="card-head">
+                <div>&#127806; Farmers and Their Harvest</div>
             </div>
-          </div>
-          {% if rate_farmer_id == f.farmer_id %}
-          <form class="inline-form rate-form" method="post" action="{{ url_for('buyer_rate_farmer', farmer_id=f.farmer_id) }}">
-            {{ csrf() }}
-            <div class="field-row">
-              <label class="field"><span class="field-label">Rating</span>
-                <select name="rating">{% for n in [5,4,3,2,1] %}<option value="{{ n }}">{{ n }} - {{ '★' * n }}</option>{% endfor %}</select></label>
-              <label class="field"><span class="field-label">Review (optional)</span><input name="review" maxlength="500" placeholder="How was the cashew quality?"></label>
-              <button type="submit" class="btn-primary small">Submit</button>
+
+
+            <ul class="mini-list roomy">
+
+                {% for f in farmers %}
+
+                    {% set c = sent_to.get(f.user_id) %}
+
+                    <li class="contact-row stack">
+
+                        <div class="row-top">
+
+                            <div>
+
+                                <strong>{{ f.full_name }}</strong>
+
+                                <span class="muted">
+                                    ({{ f.farmer_code }})
+                                </span>
+
+
+                                {% if f.avg_rating %}
+
+                                    <span class="rate-chip">
+                                        &#9733; {{ f.avg_rating }}
+                                    </span>
+
+                                {% endif %}
+
+
+                                <p class="muted">
+                                    &#128205; {{ f.address }}
+                                    · {{ f.experience_years }} yrs farming
+                                </p>
+
+
+                                {% if f.latest_quantity_kg is not none %}
+
+                                    <p class="muted">
+
+                                        Latest Harvest:
+
+                                        {% if f.latest_grade == 'A' %}
+                                            <span class="grade grade-a">Grade A</span>
+                                        {% elif f.latest_grade == 'B' %}
+                                            <span class="grade grade-b">Grade B</span>
+                                        {% elif f.latest_grade == 'C' %}
+                                            <span class="grade grade-c">Grade C</span>
+                                        {% else %}
+                                            {{ f.latest_grade }}
+                                        {% endif %}
+
+                                        <strong>
+                                            {{ f.latest_quantity_kg|number }} kg
+                                        </strong>
+
+                                        on {{ f.latest_harvest_date|fmt_date }}
+
+                                        · Total logged:
+                                        {{ f.total_quantity_kg|number }} kg
+
+                                    </p>
+
+                                {% else %}
+
+                                    <p class="muted">
+                                        No harvest logged yet.
+                                    </p>
+
+                                {% endif %}
+
+
+                                {% if c and c.status == 'ACCEPTED' %}
+
+                                    <p class="muted">
+                                        &#128222; {{ f.phone }}
+                                    </p>
+
+                                {% endif %}
+
+                            </div>
+
+
+                            <div class="row-actions column">
+
+                                {% if c and c.status != 'REJECTED' %}
+
+                                    {% if c.status == 'ACCEPTED' %}
+
+                                        <span class="status accepted">
+                                            Accepted
+                                        </span>
+
+                                    {% elif c.status == 'PENDING' %}
+
+                                        <span class="status pending">
+                                            Pending
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="status">
+                                            {{ c.status }}
+                                        </span>
+
+                                    {% endif %}
+
+                                {% else %}
+
+                                    <form class="contact-form"
+                                          method="POST"
+                                          action="{{ url_for('send_contact', receiver_user_id=f.user_id) }}">
+
+                                        <input type="hidden"
+                                               name="csrf_token"
+                                               value="{{ csrf_token() }}">
+
+                                        <input class="mini-input"
+                                               name="message"
+                                               maxlength="500"
+                                               placeholder="Short note (optional)">
+
+                                        <button type="submit"
+                                                class="btn-primary small">
+                                            &#128222; Contact Farmer
+                                        </button>
+
+                                    </form>
+
+                                {% endif %}
+
+
+                                <a class="btn-linklike"
+                                   href="{{ url_for('buyer_dashboard', rate=f.farmer_id, _anchor='farmers') }}">
+                                    Rate This Farmer
+                                </a>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- Rating Form -->
+                        {% if rate_farmer_id == f.farmer_id %}
+
+                            <form class="inline-form rate-form"
+                                  method="POST"
+                                  action="{{ url_for('buyer_rate_farmer', farmer_id=f.farmer_id) }}">
+
+                                <input type="hidden"
+                                       name="csrf_token"
+                                       value="{{ csrf_token() }}">
+
+                                <div class="field-row">
+
+                                    <label class="field">
+
+                                        <span class="field-label">
+                                            Rating
+                                        </span>
+
+                                        <select name="rating" required>
+
+                                            {% for n in [5,4,3,2,1] %}
+
+                                                <option value="{{ n }}">
+                                                    {{ n }} - {{ '★' * n }}
+                                                </option>
+
+                                            {% endfor %}
+
+                                        </select>
+
+                                    </label>
+
+
+                                    <label class="field">
+
+                                        <span class="field-label">
+                                            Review (Optional)
+                                        </span>
+
+                                        <input type="text"
+                                               name="review"
+                                               maxlength="500"
+                                               placeholder="How was the cashew quality?">
+
+                                    </label>
+
+
+                                    <button type="submit"
+                                            class="btn-primary small">
+                                        Submit Rating
+                                    </button>
+
+                                </div>
+
+                            </form>
+
+                        {% endif %}
+
+                    </li>
+
+
+                {% else %}
+
+                    <p class="empty-note">
+                        No farmers registered yet.
+                    </p>
+
+                {% endfor %}
+
+            </ul>
+
+        </div>
+
+
+        <!-- Messages from Farmers -->
+        <div class="wide-card span-full" id="inbox">
+
+            <div class="card-head">
+                <div>&#128222; Messages from Farmers</div>
             </div>
-          </form>
-          {% endif %}
-        </li>
-      {% else %}
-        <p class="empty-note">No farmers registered yet.</p>
-      {% endfor %}
-      </ul>
+
+
+            <ul class="mini-list roomy">
+
+                {% for c in inbox %}
+
+                    <li class="contact-row">
+
+                        <div>
+
+                            <strong>{{ c.sender_name }}</strong>
+
+
+                            {% if c.status == 'ACCEPTED' %}
+
+                                <span class="status accepted">
+                                    Accepted
+                                </span>
+
+                            {% elif c.status == 'REJECTED' %}
+
+                                <span class="status rejected">
+                                    Rejected
+                                </span>
+
+                            {% else %}
+
+                                <span class="status pending">
+                                    Pending
+                                </span>
+
+                            {% endif %}
+
+
+                            <p class="muted">
+                                {{ c.message }}
+                            </p>
+
+
+                            {% if c.status == 'ACCEPTED' %}
+
+                                <p class="muted">
+                                    &#128222; {{ c.sender_phone }}
+                                </p>
+
+                            {% endif %}
+
+                        </div>
+
+
+                        {% if c.status == 'PENDING' %}
+
+                            <form class="row-actions"
+                                  method="POST"
+                                  action="{{ url_for('respond_contact', contact_id=c.contact_id) }}">
+
+                                <input type="hidden"
+                                       name="csrf_token"
+                                       value="{{ csrf_token() }}">
+
+                                <button class="btn-ghost small"
+                                        name="status"
+                                        value="REJECTED"
+                                        type="submit">
+                                    Decline
+                                </button>
+
+                                <button class="btn-primary small"
+                                        name="status"
+                                        value="ACCEPTED"
+                                        type="submit">
+                                    Accept
+                                </button>
+
+                            </form>
+
+                        {% endif %}
+
+                    </li>
+
+
+                {% else %}
+
+                    <p class="empty-note">
+                        No messages yet.
+                    </p>
+
+                {% endfor %}
+
+            </ul>
+
+        </div>
+
     </div>
 
-    {# ---------- messages ---------- #}
-    <div class="wide-card span-full" id="inbox">
-      <div class="card-head"><div>&#128222; Messages from farmers</div></div>
-      <ul class="mini-list roomy">
-      {% for c in inbox %}
-        <li class="contact-row">
-          <div>
-            <strong>{{ c.sender_name }}</strong> {{ status(c.status) }}
-            <p class="muted">{{ c.message }}</p>
-            {% if c.status == 'ACCEPTED' %}<p class="muted">&#128222; {{ c.sender_phone }}</p>{% endif %}
-          </div>
-          {% if c.status == 'PENDING' %}
-          <form class="row-actions" method="post" action="{{ url_for('respond_contact', contact_id=c.contact_id) }}">
-            {{ csrf() }}
-            <button class="btn-ghost small" name="status" value="REJECTED">Decline</button>
-            <button class="btn-primary small" name="status" value="ACCEPTED">Accept</button>
-          </form>
-          {% endif %}
-        </li>
-      {% else %}
-        <p class="empty-note">No messages yet.</p>
-      {% endfor %}
-      </ul>
-    </div>
-
-  </div>
 </div>
+
 {% endblock %}

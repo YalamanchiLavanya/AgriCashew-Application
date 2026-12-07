@@ -1,0 +1,63 @@
+
+{% extends "base.html" %}
+
+{% block title %}Farmer Dashboard - AgriCashew{% endblock %}
+
+{% block content %}
+
+<div class="dash farmer-dashboard">
+
+    <header class="dash-header">
+        <a class="brand" href="{{ url_for('home') }}">
+            🌱 AgriCashew
+        </a>
+
+        <div class="dash-who">
+            <span class="role-pill">Farmer</span>
+
+            <div>
+                <div class="dash-name" id="whoName">Loading...</div>
+                <div class="dash-sub" id="whoSub"></div>
+            </div>
+
+            <button type="button"
+                    class="btn-ghost small"
+                    id="logoutBtn">
+                Log out
+            </button>
+        </div>
+    </header>
+
+    <p class="loading-screen" id="loading">
+        Loading your dashboard...
+    </p>
+
+    <div class="dash-grid" id="grid" hidden>
+
+        <div class="stat-card" id="weatherCard"></div>
+
+        <div class="stat-card" id="priceCard"></div>
+
+        <div class="stat-card" id="ratingsCard"></div>
+
+        <div class="wide-card" id="profileCard"></div>
+
+        <div class="wide-card" id="harvestCard"></div>
+
+        <div class="wide-card" id="buyersCard"></div>
+
+        <div class="wide-card" id="inboxCard"></div>
+
+        <div class="wide-card" id="nearbyCard"></div>
+
+        <div class="wide-card" id="equipmentCard"></div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/farmer.js') }}"></script>
+{% endblock %}

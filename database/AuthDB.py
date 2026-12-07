@@ -45,12 +45,19 @@ class AuthQueries:
 
     @staticmethod
     def getLoginUser(username, role):
-        return query(
-            "SELECT user_id, username, hash_password, role, is_active FROM users "
-            "WHERE username=%s AND role=%s", (username, role), one=True)
+            return query(
+                """
+                SELECT user_id, username, hash_password, role, is_active
+                FROM users
+                WHERE (username = %s OR phone = %s)
+                AND role = %s
+                """,
+                (username, username, role),
+                one=True
+            )
 
     @staticmethod
     def phoneTaken(phone, user_id):
-        """True if ANOTHER account already uses this phone number."""
-        return query("SELECT 1 AS found FROM users WHERE phone=%s AND user_id != %s",
-                     (phone, user_id), one=True) is not None
+                """True if ANOTHER account already uses this phone number."""
+                return query("SELECT 1 AS found FROM users WHERE phone=%s AND user_id != %s",
+                            (phone, user_id), one=True) is not None

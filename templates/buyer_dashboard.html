@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Buyer dashboard - AgriCashew{% endblock %}
+{% block body %}
+<div class="dash buyer-dashboard">
+  <header class="dash-header">
+    <a class="brand" href="/">🌱 AgriCashew</a>
+    <div class="dash-who">
+      <span class="role-pill buyer">Buyer</span>
+      <div><div class="dash-name" id="whoName">Loading...</div><div class="dash-sub" id="whoSub"></div></div>
+      <button type="button" class="btn-ghost small" id="logoutBtn">Log out</button>
+    </div>
+  </header>
+  <p class="loading-screen" id="loading">Loading your dashboard...</p>
+  <div class="dash-grid" id="grid" hidden>
+    <div class="stat-card" id="weatherCard"></div>
+    <div class="stat-card" id="priceCard"></div>
+    <div class="stat-card" id="profileCard"></div>
+    <div class="wide-card span-full" id="farmersCard"></div>
+    <div class="wide-card span-full" id="inboxCard"></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/buyer.js') }}"></script>{% endblock %}

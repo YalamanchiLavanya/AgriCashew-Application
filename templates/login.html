@@ -1,85 +1,67 @@
 
-{% extends "scene.html" %}
-{% from "_macros.html" import csrf %}
+{% extends "base.html" %}
 
 {% block title %}{{ role|capitalize }} Login - AgriCashew{% endblock %}
 
-{% block scene_body %}
+{% block content %}
 
 <div class="login-page">
 
-    <div class="center-wrap">
+    <a href="{{ url_for('home') }}" class="login-brand">
+        🌱 AgriCashew
+    </a>
 
-        <form class="glass-card login-card"
-              method="post"
-              action="{{ url_for('login', role=role) }}">
+    <div class="login-card">
 
-            {{ csrf() }}
+        <a href="{{ url_for('home') }}" class="login-back">
+            ← Back
+        </a>
 
-            <!-- Back button -->
-            <a class="back-link"
-               href="{{ url_for('role_page', role=role) }}">
-                &larr; Back
-            </a>
+        <h1>{{ role|capitalize }} Login</h1>
 
-            <!-- Role icon -->
-            <div class="role-icon {{ 'buyer' if role == 'buyer' else 'farmer' }}">
-                {{ '🌾' if role == 'farmer' else '🛒' }}
-            </div>
+        <p class="login-subtitle">
+            Log in to your AgriCashew {{ role }} account.
+        </p>
 
-            <!-- Heading -->
-            <h1>{{ role|capitalize }} login</h1>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash-message {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
 
-            <p class="form-sub">
-                Welcome back! Enter your user ID and password to continue.
-            </p>
+        <form method="POST" action="{{ url_for('login', role=role) }}">
 
-            <!-- User ID -->
-            <label class="field">
-                <span class="field-label">User ID / Phone Number</span>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-                <input
-                    type="text"
-                    name="username"
-                    required
-                    autocomplete="username"
-                    value="{{ username }}"
-                    placeholder="Enter your user ID or phone number"
-                    {{ 'autofocus' if not username }}
-                >
-            </label>
+            <label for="username">User ID / Phone Number</label>
+            <input
+                type="text"
+                id="username"
+                name="username"
+                value="{{ username }}"
+                placeholder="Enter your User ID or phone number"
+                required
+            >
 
-            <!-- Password -->
-            <label class="field">
-                <span class="field-label">Password</span>
+            <label for="password">Password</label>
+            <input
+                type="password"
+                id="password"
+                name="password"
+                placeholder="Enter your password"
+                required
+            >
 
-                <input
-                    type="password"
-                    name="password"
-                    required
-                    autocomplete="current-password"
-                    placeholder="Enter your password"
-                    {{ 'autofocus' if username }}
-                >
-            </label>
-
-            <!-- Login button -->
-            <button class="btn-primary full login-button" type="submit">
-                Log in
-            </button>
-
-            <!-- Registration link -->
-            <div class="divider"></div>
-
-            <p class="demo-hint">
-                New to AgriCashew?
-                <a class="inline-link"
-                   href="{{ url_for('register', role=role) }}">
-                    Create an account
-                </a>
-            </p>
+            <button type="submit">Login</button>
 
         </form>
+
+        <div class="login-register">
+            Don't have an account?
+            <a href="{{ url_for('register', role=role) }}">Create account</a>
+        </div>
 
     </div>
 

@@ -479,25 +479,28 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 2rem 1rem;
+    padding: 2rem 2rem;
+    box-sizing: border-box;
+    width: 100%;
 }
-
 /* Login card */
 .login-page .login-card {
-    width: 100%;
-    max-width: 470px;
-    padding: 2.2rem;
+    width: calc(100% - 20px);
+    max-width: 420px;
+    margin: 0 auto;
+    padding: 30px !important;
+    gap: 18px !important;
+    box-sizing: border-box;
+
 
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: 0.75rem;
 
     background: rgba(255, 252, 245, 0.97);
     color: #2C2317;
-
     border: 1px solid rgba(255, 255, 255, 0.7);
     border-radius: 18px;
-
     box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
 }
 
@@ -536,23 +539,24 @@
 /* Heading */
 .login-page .login-card h1 {
     color: #33502E;
-    font-size: 2rem;
+    font-size:1.7rem;
     margin: 0;
 }
 
 /* Description */
 .login-page .form-sub {
     color: #756A56;
-    font-size: 0.9rem;
-    line-height: 1.6;
+    font-size: 0.85rem;
+    line-height: 1.5;
 }
 
 /* Input fields */
 .login-page .field {
     display: flex;
     flex-direction: column;
-    gap: 0.45rem;
+    gap: 8px;
     width: 100%;
+    margin-bottom: 8px;
 }
 
 .login-page .field-label {
@@ -564,7 +568,9 @@
 .login-page input {
     width: 100%;
     min-height: 46px;
-    padding: 0.75rem 0.9rem;
+    padding: 12px 14px;
+    box-sizing: border-box;
+    border-radius: 8px;
 
     background: #FFFFFF;
     color: #2C2317;
@@ -584,7 +590,7 @@
 /* Login button */
 .login-page .login-button {
     width: 100%;
-    min-height: 47px;
+    min-height: 43px;
 
     background: #33502E;
     color: white;
@@ -592,7 +598,7 @@
     border: none;
     border-radius: 8px;
 
-    font-size: 1rem;
+    font-size: 0.9rem;
     font-weight: 700;
 
     cursor: pointer;
@@ -1305,5 +1311,774 @@ body:has(.buyer-dashboard) {
     body:has(.farmer-dashboard),
     body:has(.buyer-dashboard) {
         background-attachment: scroll;
+    }
+}
+
+/* ==========================================
+   SMALLER FARMER AND BUYER ACCESS CARDS
+   ========================================== */
+
+.access-page .center-wrap {
+    justify-content: center;
+    align-items: center;
+    padding: 20px 15px;
+}
+
+.access-page .glass-card {
+    width: 100%;
+    max-width: 400px !important;
+    padding: 24px !important;
+    margin: 0 auto;
+    box-sizing: border-box;
+    border-radius: 16px;
+}
+
+/* Smaller heading */
+.access-page .glass-card h1 {
+    font-size: 1.7rem;
+    margin: 10px 0;
+}
+
+/* Smaller description */
+.access-page .form-sub {
+    font-size: 0.85rem;
+    line-height: 1.5;
+    margin-bottom: 10px;
+}
+
+/* Smaller role icon */
+.access-page .role-icon {
+    width: 50px;
+    height: 50px;
+    font-size: 1.6rem;
+    margin-bottom: 10px;
+}
+
+/* Smaller buttons */
+.access-page .role-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+    flex-wrap: nowrap;
+}
+
+.access-page .role-actions a {
+    flex: 1 1 0;
+    min-height: 42px;
+    padding: 10px 8px !important;
+    font-size: 0.85rem;
+    box-sizing: border-box;
+}
+
+/* Bottom information */
+.access-page .demo-hint {
+    font-size: 0.75rem;
+    line-height: 1.4;
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+    .access-page .glass-card {
+        max-width: 360px !important;
+        padding: 20px !important;
+    }
+
+    .access-page .role-actions {
+        flex-direction: column;
+    }
+}
+@media (max-width: 600px) {
+    .login-page .center-wrap {
+        padding: 1.2rem;
+    }
+
+    .login-page .login-card {
+        width: 100%;
+        max-width: 420px;
+        padding: 1.5rem;
+    }
+}
+
+/* ==========================================
+   FIX FARMER AND BUYER LOGIN ALIGNMENT
+   ========================================== */
+
+/* Remove default browser spacing */
+body:has(.login-page) {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100%;
+    overflow-x: hidden;
+}
+
+/* Full-width background */
+body:has(.login-page) .scene.landing {
+    width: 100%;
+    min-height: 100vh;
+    margin: 0;
+}
+
+/* Parent container */
+body:has(.login-page) .scene-content {
+    width: 100%;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+}
+
+/* Login page */
+body:has(.login-page) .login-page {
+    width: 100%;
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0;
+    padding: 25px 30px;
+    box-sizing: border-box;
+}
+
+/* Login form container */
+body:has(.login-page) .login-page .center-wrap {
+    width: 100%;
+    display: flex;
+    justify-content: center !important;
+    align-items: center;
+    padding: 0 !important;
+    margin: 0 auto;
+    box-sizing: border-box;
+}
+
+/* Login box */
+body:has(.login-page) form.login-card {
+    width: 100% !important;
+    max-width: 420px !important;
+    margin: 0 auto !important;
+    padding: 24px !important;
+    box-sizing: border-box !important;
+}
+
+/* Mobile spacing */
+@media (max-width: 600px) {
+    body:has(.login-page) .login-page {
+        padding: 20px 15px;
+    }
+
+    body:has(.login-page) form.login-card {
+        max-width: 100% !important;
+    }
+}
+
+/* Smaller and centered Farmer/Buyer signup form */
+.signup-page {
+    width: 100%;
+    min-height: 100vh;
+}
+
+.signup-page .center-wrap {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 25px 15px;
+    box-sizing: border-box;
+}
+
+.signup-page form.glass-card.signup-card {
+    width: 100% !important;
+    max-width: 620px !important;
+    margin: 0 auto !important;
+    padding: 25px 30px !important;
+    box-sizing: border-box !important;
+}
+
+/* Keep input fields within the card */
+.signup-page .field {
+    width: 100%;
+    min-width: 0;
+}
+
+.signup-page .field input {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Two-column fields */
+.signup-page .field-row {
+    display: flex;
+    gap: 12px;
+    width: 100%;
+}
+
+.signup-page .field-row .field {
+    flex: 1;
+}
+
+/* Mobile layout */
+@media (max-width: 600px) {
+    .signup-page form.glass-card.signup-card {
+        max-width: 100% !important;
+        padding: 20px !important;
+    }
+
+    .signup-page .field-row {
+        flex-direction: column;
+    }
+}
+html,
+body {
+    min-height: 100%;
+    margin: 0;
+}
+
+.farmer-dashboard {
+    min-height: 100vh;
+    background-image: url("/static/images/farmer-dashboard.jpg");
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+}
+
+/* ==================================
+   FARMER DASHBOARD BACKGROUND
+================================== */
+
+.dash.farmer-dashboard {
+    width: 100%;
+    min-height: 100vh;
+    background-image: url("/static/images/farmer-dashboard.jpg") !important;
+    background-size: cover !important;
+    background-position: center center !important;
+    background-repeat: no-repeat !important;
+    background-attachment: scroll !important;
+    box-sizing: border-box;
+}
+
+/* ==================================
+   TWO CARDS PER ROW
+================================== */
+
+.farmer-dashboard .dash-grid {
+    width: calc(100% - 50px);
+    max-width: 1250px;
+    margin: 25px auto;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 22px;
+    align-items: stretch;
+}
+
+/* Make every card occupy one column */
+.farmer-dashboard .stat-card,
+.farmer-dashboard .wide-card {
+    grid-column: auto !important;
+    width: 100% !important;
+    min-width: 0;
+    margin: 0;
+    padding: 22px !important;
+    box-sizing: border-box;
+    border-radius: 16px;
+    height: auto;
+}
+
+/* Keep content inside cards */
+.farmer-dashboard .field,
+.farmer-dashboard input,
+.farmer-dashboard select,
+.farmer-dashboard button {
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+/* Background and layout on mobile */
+@media (max-width: 650px) {
+    .farmer-dashboard .dash-grid {
+        width: calc(100% - 24px);
+        grid-template-columns: 1fr !important;
+        gap: 15px;
+    }
+
+    .farmer-dashboard .stat-card,
+    .farmer-dashboard .wide-card {
+        padding: 16px !important;
+    }
+}
+
+/* Background image across the entire farmer dashboard */
+body:has(.farmer-dashboard) {
+    min-height: 100vh;
+    background-image: url("/static/images/farmer-dashboard.jpg") !important;
+    background-size: cover !important;
+    background-position: center center !important;
+    background-repeat: no-repeat !important;
+    background-attachment: fixed !important;
+}
+
+/* Remove the separate background from dashboard content */
+body:has(.farmer-dashboard) .farmer-dashboard {
+    background: transparent !important;
+}
+
+/* Make the top navigation transparent */
+body:has(.farmer-dashboard) header,
+body:has(.farmer-dashboard) nav,
+body:has(.farmer-dashboard) .navbar,
+body:has(.farmer-dashboard) .topbar {
+    background: rgba(255, 252, 240, 0.82) !important;
+    background-image: none !important;
+}
+
+/* Delete buttons */
+.delete-btn {
+    background: #dc3545;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 7px 14px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.delete-btn:hover {
+    background: #b02a37;
+}
+
+.delete-btn:active {
+    transform: scale(0.97);
+}
+
+/* Harvest table */
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.harvest-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+
+.harvest-table th,
+.harvest-table td {
+    padding: 12px 10px;
+    text-align: left;
+    border-bottom: 1px solid rgba(80, 100, 60, 0.2);
+}
+
+.harvest-table th {
+    color: #34543b;
+    font-weight: 700;
+}
+
+.harvest-table td form {
+    margin: 0;
+}
+
+/* My equipment */
+.my-equipment-list {
+    margin-top: 18px;
+}
+
+.my-equipment-list .contact-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+/* Mobile layout */
+@media (max-width: 600px) {
+    .harvest-table th,
+    .harvest-table td {
+        padding: 8px 6px;
+        font-size: 13px;
+    }
+
+    .delete-btn {
+        padding: 6px 9px;
+    }
+}
+
+/* =====================================
+   AGRICASHEW LOGIN PAGE
+===================================== */
+
+.login-page {
+    min-height: 100vh;
+    width: 100%;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 100px 20px 40px;
+    background:
+        linear-gradient(
+            rgba(5, 25, 12, 0.60),
+            rgba(5, 25, 12, 0.72)
+        ),
+        url("../images/cashew-farm.jpg");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    font-family: "Segoe UI", Arial, sans-serif;
+    box-sizing: border-box;
+}
+
+/* Top brand */
+
+.login-brand {
+    position: absolute;
+    top: 25px;
+    left: 45px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #ffffff;
+    font-size: 29px;
+    font-weight: 700;
+    text-decoration: none;
+    letter-spacing: 0.5px;
+    z-index: 2;
+}
+
+.login-brand:hover {
+    color: #d9f99d;
+}
+
+/* Login card */
+
+.login-card {
+    width: 100%;
+    max-width: 430px;
+    padding: 38px 35px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    box-shadow: 0 18px 55px rgba(0, 0, 0, 0.35);
+    backdrop-filter: blur(12px);
+    box-sizing: border-box;
+    animation: loginAppear 0.6s ease;
+}
+
+/* Card animation */
+
+@keyframes loginAppear {
+    from {
+        opacity: 0;
+        transform: translateY(25px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Back link */
+
+.login-back {
+    display: inline-block;
+    margin-bottom: 20px;
+    color: #28733b;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.login-back:hover {
+    color: #174c27;
+    text-decoration: underline;
+}
+
+/* Heading */
+
+.login-card h1,
+.login-card h2 {
+    margin: 0 0 10px;
+    color: #174c27;
+    font-size: 30px;
+    font-weight: 750;
+    text-align: center;
+}
+
+.login-subtitle {
+    margin: 0 0 28px;
+    color: #647067;
+    font-size: 14px;
+    line-height: 1.6;
+    text-align: center;
+}
+
+/* Form */
+
+.login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.login-form label {
+    margin-top: 8px;
+    color: #26382b;
+    font-size: 14px;
+    font-weight: 650;
+}
+
+.login-form input {
+    width: 100%;
+    height: 50px;
+    padding: 0 15px;
+    border: 1px solid #d4dfd5;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #243528;
+    font-size: 15px;
+    outline: none;
+    box-sizing: border-box;
+    transition: 0.25s ease;
+}
+
+.login-form input:focus {
+    border-color: #32834a;
+    box-shadow: 0 0 0 3px rgba(50, 131, 74, 0.14);
+}
+
+.login-form input::placeholder {
+    color: #9aa69c;
+}
+
+/* Login button */
+
+.login-submit {
+    width: 100%;
+    min-height: 50px;
+    margin-top: 15px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #277a3c, #14552a);
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.25s ease;
+}
+
+.login-submit:hover {
+    background: linear-gradient(135deg, #1d6531, #0d4220);
+    transform: translateY(-2px);
+    box-shadow: 0 7px 18px rgba(20, 85, 42, 0.25);
+}
+
+.login-submit:active {
+    transform: translateY(0);
+}
+
+/* Register link */
+
+.login-register {
+    margin-top: 23px;
+    color: #68766c;
+    font-size: 14px;
+    text-align: center;
+}
+
+.login-register a {
+    margin-left: 5px;
+    color: #24753a;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.login-register a:hover {
+    color: #124c26;
+    text-decoration: underline;
+}
+
+/* Flash messages */
+
+.login-card .flash-message {
+    margin-bottom: 15px;
+    padding: 11px 13px;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+.login-card .flash-message.error {
+    background: #feecec;
+    color: #a32222;
+}
+
+.login-card .flash-message.success {
+    background: #e8f7ec;
+    color: #17652d;
+}
+
+/* Responsive */
+
+@media (max-width: 600px) {
+    .login-page {
+        padding: 100px 16px 30px;
+    }
+
+    .login-brand {
+        top: 22px;
+        left: 20px;
+        font-size: 23px;
+    }
+
+    .login-card {
+        max-width: 100%;
+        padding: 30px 23px;
+    }
+
+    .login-card h1,
+    .login-card h2 {
+        font-size: 25px;
+    }
+}
+/* Login page background */
+.login-page {
+    min-height: 100vh;
+    width: 100%;
+    padding: 40px 20px;
+    box-sizing: border-box;
+
+    background:
+        linear-gradient(
+            rgba(15, 35, 18, 0.55),
+            rgba(15, 35, 18, 0.65)
+        ),
+        url("/static/images/home-farm.jpg");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Brand */
+.login-brand {
+    color: white;
+    font-size: 28px;
+    font-weight: bold;
+    text-decoration: none;
+    margin-bottom: 20px;
+    text-shadow: 0 2px 5px rgba(0, 0, 0, 0.4);
+}
+
+/* Login card */
+.login-card {
+    width: 100%;
+    max-width: 420px;
+    padding: 35px;
+    box-sizing: border-box;
+    background: rgba(255, 255, 255, 0.96);
+    border-radius: 18px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+}
+
+/* Back link */
+.login-back {
+    display: inline-block;
+    color: #477a3b;
+    text-decoration: none;
+    margin-bottom: 18px;
+    font-weight: 600;
+}
+
+/* Heading */
+.login-card h1 {
+    color: #315d2b;
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+/* Subtitle */
+.login-subtitle {
+    color: #666;
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+/* Form labels */
+.login-card label {
+    display: block;
+    margin: 15px 0 7px;
+    color: #344834;
+    font-weight: 600;
+}
+
+/* Inputs */
+.login-card input {
+    width: 100%;
+    padding: 13px;
+    box-sizing: border-box;
+    border: 1px solid #cbd5c5;
+    border-radius: 8px;
+    font-size: 15px;
+    outline: none;
+}
+
+.login-card input:focus {
+    border-color: #477a3b;
+    box-shadow: 0 0 0 3px rgba(71, 122, 59, 0.15);
+}
+
+/* Login button */
+.login-card button {
+    width: 100%;
+    padding: 14px;
+    margin-top: 24px;
+    border: none;
+    border-radius: 8px;
+    background: #477a3b;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.login-card button:hover {
+    background: #315d2b;
+    transform: translateY(-2px);
+}
+
+/* Registration link */
+.login-register {
+    text-align: center;
+    margin-top: 22px;
+    color: #555;
+}
+
+.login-register a {
+    color: #477a3b;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.login-register a:hover {
+    text-decoration: underline;
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+    .login-page {
+        padding: 25px 15px;
+        background-attachment: scroll;
+    }
+
+    .login-card {
+        padding: 25px 20px;
     }
 }

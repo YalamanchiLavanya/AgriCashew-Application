@@ -51,6 +51,14 @@ class FarmerQueries:
             "VALUES(%s,%s,%s,%s,%s)",
             (farmer_id, harvest_date, quantity_kg, quality_grade, notes), commit=True)
 
+    @staticmethod
+    def deleteHarvest(harvest_id, farmer_id):
+        """Delete only a harvest record belonging to this farmer."""
+        return query(
+            "DELETE FROM harvests WHERE harvest_id=%s AND farmer_id=%s",
+            (harvest_id, farmer_id),
+            commit=True
+        )
     # ---------- nearby farmers ----------
     @staticmethod
     def getNearby(farmer_id):
@@ -134,3 +142,20 @@ class FarmerQueries:
         query("UPDATE equipment_requests SET status=%s WHERE request_id=%s AND equipment_id IN "
               "(SELECT equipment_id FROM equipment WHERE farmer_id=%s)",
               (status, request_id, owner_farmer_id), commit=True)
+
+    @staticmethod
+    def deleteEquipment(equipment_id, farmer_id):
+        """Delete only equipment owned by this farmer."""
+        query(
+            "DELETE FROM equipment_requests WHERE equipment_id=%s "
+            "AND equipment_id IN "
+            "(SELECT equipment_id FROM equipment WHERE farmer_id=%s)",
+            (equipment_id, farmer_id),
+            commit=True
+        )
+
+        return query(
+            "DELETE FROM equipment WHERE equipment_id=%s AND farmer_id=%s",
+            (equipment_id, farmer_id),
+            commit=True
+        )     

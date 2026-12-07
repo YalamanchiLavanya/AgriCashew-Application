@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ role|capitalize }} sign up - AgriCashew{% endblock %}
+{% block body %}
+<div class="scene">
+  <div class="scene-shade"></div>
+  <div class="scene-content">
+    <header class="topbar"><a class="brand light" href="{{ url_for('home') }}">🌱 AgriCashew</a></header>
+    <div class="center-wrap">
+      <form class="glass-card wide" id="signupForm" data-role="{{ role|upper }}" novalidate>
+        <a class="back-link" href="/{{ role }}">← Back</a>
+        <h1>Create your {{ role }} account</h1>
+        <p class="form-sub">{% if role == 'farmer' %}Tell us about you and your farm.{% else %}Tell us about you and your business.{% endif %}</p>
+
+        <label class="field"><span class="field-label">{{ 'Full name' if role == 'farmer' else 'Name / business name' }}</span>
+          <input id="name" required placeholder="{{ 'e.g. Ravi Kumar' if role == 'farmer' else 'e.g. ABC Foods Pvt Ltd' }}"></label>
+        <div class="field-row">
+          <label class="field"><span class="field-label">Contact number</span>
+            <input id="phone" inputmode="numeric" maxlength="10" required placeholder="10-digit mobile number"></label>
+          <label class="field"><span class="field-label">Experience (years)</span>
+            <input id="experience" type="number" min="0" required placeholder="e.g. 5"></label>
+        </div>
+        <label class="field"><span class="field-label">Address</span>
+          <input id="address" required placeholder="Village / town, district, state"></label>
+
+        <div class="divider"></div>
+
+        <div class="field-row">
+          <label class="field"><span class="field-label">{{ 'Farmer' if role == 'farmer' else 'Buyer' }} ID (your login user ID)</span>
+            <input id="userId" minlength="4" required placeholder="Choose an ID, or use your phone number"></label>
+          <button type="button" class="btn-linklike" id="usePhone">Use my phone number</button>
+        </div>
+        <div class="field-row">
+          <label class="field"><span class="field-label">Password</span>
+            <input id="password" type="password" required placeholder="At least 6 characters"></label>
+          <label class="field"><span class="field-label">Confirm password</span>
+            <input id="confirm" type="password" required placeholder="Repeat password"></label>
+        </div>
+
+        <p class="form-error" id="formError" role="alert" hidden></p>
+        <button class="btn-primary full" type="submit" id="submitBtn">Create account</button>
+        <p class="demo-hint">Already registered? <a class="inline-link" href="/{{ role }}/login">Log in</a></p>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/auth.js') }}"></script>{% endblock %}

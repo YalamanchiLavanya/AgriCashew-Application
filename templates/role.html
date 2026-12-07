@@ -1,9 +1,15 @@
-
-{% extends "scene.html" %}
+{% extends "base.html" %}
 
 {% block title %}{{ role|capitalize }} - AgriCashew{% endblock %}
 
-{% block scene_body %}
+{% block content %}
+<div class="scene landing">
+    <div class="scene-shade"></div>
+    <div class="scene-content">
+        <header class="topbar">
+            <a class="brand light" href="{{ url_for('home') }}">&#127793; AgriCashew</a>
+        </header>
+
 
 <div class="access-page">
 
@@ -63,6 +69,9 @@
 
     </div>
 
+</div>
+
+    </div>
 </div>
 
 {% endblock %}

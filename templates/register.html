@@ -1,194 +1,236 @@
 
-{% extends "scene.html" %}
-{% from "_macros.html" import csrf %}
+{% extends "base.html" %}
 
 {% block title %}{{ role|capitalize }} Sign Up - AgriCashew{% endblock %}
 
-{% block scene_body %}
+{% block content %}
 
-<div class="signup-page">
+<div class="scene landing">
+    <div class="scene-shade"></div>
 
-    <div class="center-wrap">
+    <div class="scene-content">
 
-        <form class="glass-card wide signup-card"
-              method="post"
-              action="{{ url_for('register', role=role) }}">
-
-            {{ csrf() }}
-
-            <!-- Back button -->
-            <a class="back-link"
-               href="{{ url_for('role_page', role=role) }}">
-                &larr; Back
+        <header class="topbar">
+            <a class="brand light" href="{{ url_for('home') }}">
+                &#127793; AgriCashew
             </a>
+        </header>
 
-            <!-- Heading -->
-            <div class="role-icon {{ 'buyer' if role == 'buyer' else 'farmer' }}">
-                {{ '🌾' if role == 'farmer' else '🛒' }}
-            </div>
+        <div class="signup-page">
 
-            <h1>Create your {{ role|capitalize }} account</h1>
+            <div class="center-wrap">
 
-            <p class="form-sub">
-                {% if role == 'farmer' %}
-                    Tell us about yourself and your farm to connect with cashew buyers.
-                {% else %}
-                    Tell us about yourself and your business to connect with cashew farmers.
-                {% endif %}
-            </p>
-
-            <!-- Personal information -->
-            <h2 class="signup-section-title">Personal Information</h2>
-
-            <label class="field">
-                <span class="field-label">
-                    {{ 'Full name' if role == 'farmer' else 'Name / Business name' }}
-                </span>
-
-                <input
-                    type="text"
-                    name="name"
-                    required
-                    maxlength="100"
-                    value="{{ form.get('name', '') }}"
-                    placeholder="{{ 'e.g. Ravi Kumar' if role == 'farmer' else 'e.g. ABC Foods Pvt Ltd' }}"
+                <form
+                    class="glass-card wide signup-card"
+                    method="post"
+                    action="{{ url_for('register', role=role) }}"
                 >
-            </label>
 
-            <div class="field-row">
-
-                <label class="field">
-                    <span class="field-label">Contact number</span>
-
+                    <!-- CSRF Protection -->
                     <input
-                        id="phone"
-                        type="tel"
-                        name="phone"
-                        required
-                        inputmode="numeric"
-                        maxlength="10"
-                        pattern="[0-9]{10}"
-                        value="{{ form.get('phone', '') }}"
-                        placeholder="10-digit mobile number"
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ csrf_token() }}"
                     >
-                </label>
 
-                <label class="field">
-                    <span class="field-label">Experience (years)</span>
-
-                    <input
-                        type="number"
-                        name="experience"
-                        min="0"
-                        max="80"
-                        required
-                        value="{{ form.get('experience', '') }}"
-                        placeholder="e.g. 5"
+                    <!-- Back button -->
+                    <a
+                        class="back-link"
+                        href="{{ url_for('role_page', role=role) }}"
                     >
-                </label>
+                        &larr; Back
+                    </a>
+
+                    <!-- Heading -->
+                    <div class="role-icon {{ 'buyer' if role == 'buyer' else 'farmer' }}">
+                        {{ '🌾' if role == 'farmer' else '🛒' }}
+                    </div>
+
+                    <h1>Create your {{ role|capitalize }} account</h1>
+
+                    <p class="form-sub">
+                        {% if role == 'farmer' %}
+                            Tell us about yourself and your farm to connect with cashew buyers.
+                        {% else %}
+                            Tell us about yourself and your business to connect with cashew farmers.
+                        {% endif %}
+                    </p>
+
+                    <!-- Flash messages -->
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                        {% for category, message in messages %}
+                            <div class="flash-message {{ category }}">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    {% endwith %}
+
+                    <!-- Personal information -->
+                    <h2 class="signup-section-title">
+                        Personal Information
+                    </h2>
+
+                    <label class="field">
+                        <span class="field-label">
+                            {{ 'Full name' if role == 'farmer' else 'Name / Business name' }}
+                        </span>
+
+                        <input
+                            type="text"
+                            name="name"
+                            required
+                            maxlength="100"
+                            value="{{ form.get('name', '') }}"
+                            placeholder="{{ 'e.g. Ravi Kumar' if role == 'farmer' else 'e.g. ABC Foods Pvt Ltd' }}"
+                        >
+                    </label>
+
+                    <div class="field-row">
+
+                        <label class="field">
+                            <span class="field-label">Contact number</span>
+
+                            <input
+                                id="phone"
+                                type="tel"
+                                name="phone"
+                                required
+                                inputmode="numeric"
+                                maxlength="10"
+                                pattern="[0-9]{10}"
+                                value="{{ form.get('phone', '') }}"
+                                placeholder="10-digit mobile number"
+                            >
+                        </label>
+
+                        <label class="field">
+                            <span class="field-label">Experience (years)</span>
+
+                            <input
+                                type="number"
+                                name="experience"
+                                min="0"
+                                max="80"
+                                required
+                                value="{{ form.get('experience', '') }}"
+                                placeholder="e.g. 5"
+                            >
+                        </label>
+
+                    </div>
+
+                    <label class="field">
+                        <span class="field-label">Address</span>
+
+                        <input
+                            type="text"
+                            name="address"
+                            required
+                            maxlength="255"
+                            value="{{ form.get('address', '') }}"
+                            placeholder="Village / town, district, state"
+                        >
+                    </label>
+
+                    <div class="divider"></div>
+
+                    <!-- Account information -->
+                    <h2 class="signup-section-title">
+                        Account Information
+                    </h2>
+
+                    <div class="field-row username-row">
+
+                        <label class="field">
+                            <span class="field-label">
+                                {{ 'Farmer' if role == 'farmer' else 'Buyer' }}
+                                ID (Login User ID)
+                            </span>
+
+                            <input
+                                id="username"
+                                type="text"
+                                name="username"
+                                required
+                                minlength="4"
+                                maxlength="50"
+                                value="{{ form.get('username', '') }}"
+                                placeholder="Choose your login ID"
+                            >
+                        </label>
+
+                        <button
+                            type="button"
+                            class="btn-linklike"
+                            onclick="
+                                document.getElementById('username').value =
+                                document.getElementById('phone').value;
+                            "
+                        >
+                            Use my phone number
+                        </button>
+
+                    </div>
+
+                    <div class="field-row">
+
+                        <label class="field">
+                            <span class="field-label">Password</span>
+
+                            <input
+                                type="password"
+                                name="password"
+                                required
+                                minlength="6"
+                                autocomplete="new-password"
+                                placeholder="At least 6 characters"
+                            >
+                        </label>
+
+                        <label class="field">
+                            <span class="field-label">Confirm password</span>
+
+                            <input
+                                type="password"
+                                name="confirm_password"
+                                required
+                                minlength="6"
+                                autocomplete="new-password"
+                                placeholder="Repeat your password"
+                            >
+                        </label>
+
+                    </div>
+
+                    <!-- Submit -->
+                    <button
+                        class="btn-primary full signup-button"
+                        type="submit"
+                    >
+                        Create account
+                    </button>
+
+                    <div class="divider"></div>
+
+                    <!-- Login link -->
+                    <p class="demo-hint">
+                        Already registered?
+
+                        <a
+                            class="inline-link"
+                            href="{{ url_for('login', role=role) }}"
+                        >
+                            Log in
+                        </a>
+                    </p>
+
+                </form>
 
             </div>
 
-            <label class="field">
-                <span class="field-label">Address</span>
-
-                <input
-                    type="text"
-                    name="address"
-                    required
-                    maxlength="255"
-                    value="{{ form.get('address', '') }}"
-                    placeholder="Village / town, district, state"
-                >
-            </label>
-
-            <div class="divider"></div>
-
-            <!-- Account information -->
-            <h2 class="signup-section-title">Account Information</h2>
-
-            <div class="field-row username-row">
-
-                <label class="field">
-                    <span class="field-label">
-                        {{ 'Farmer' if role == 'farmer' else 'Buyer' }} ID
-                        (Login User ID)
-                    </span>
-
-                    <input
-                        id="username"
-                        type="text"
-                        name="username"
-                        required
-                        minlength="4"
-                        maxlength="50"
-                        value="{{ form.get('username', '') }}"
-                        placeholder="Choose your login ID"
-                    >
-                </label>
-
-                <button
-                    type="button"
-                    class="btn-linklike"
-                    onclick="
-                        document.getElementById('username').value =
-                        document.getElementById('phone').value;
-                    "
-                >
-                    Use my phone number
-                </button>
-
-            </div>
-
-            <div class="field-row">
-
-                <label class="field">
-                    <span class="field-label">Password</span>
-
-                    <input
-                        type="password"
-                        name="password"
-                        required
-                        minlength="6"
-                        autocomplete="new-password"
-                        placeholder="At least 6 characters"
-                    >
-                </label>
-
-                <label class="field">
-                    <span class="field-label">Confirm password</span>
-
-                    <input
-                        type="password"
-                        name="confirm_password"
-                        required
-                        minlength="6"
-                        autocomplete="new-password"
-                        placeholder="Repeat your password"
-                    >
-                </label>
-
-            </div>
-
-            <!-- Submit -->
-            <button class="btn-primary full signup-button" type="submit">
-                Create account
-            </button>
-
-            <div class="divider"></div>
-
-            <p class="demo-hint">
-                Already registered?
-                <a class="inline-link"
-                   href="{{ url_for('login', role=role) }}">
-                    Log in
-                </a>
-            </p>
-
-        </form>
+        </div>
 
     </div>
-
 </div>
 
 {% endblock %}
