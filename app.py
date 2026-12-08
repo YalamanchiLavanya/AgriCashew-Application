@@ -22,10 +22,6 @@ from utils import (
     inr, login_required, number
 )
 
-print("AUTH QUERIES FILE:", AuthQueries.__module__)
-print("LOGIN METHOD EXISTS:", hasattr(AuthQueries, "getLoginUser"))
-print("LOGIN METHOD:", AuthQueries.getLoginUser)
-
 load_dotenv(Path(__file__).with_name(".env"))
 
 app = Flask(__name__)
@@ -203,86 +199,28 @@ def login(role):
     username = request.form.get("username", "").strip()
     password = request.form.get("password", "")
 
-    print("\n========== FORM DEBUG ==========")
-    print("Request method:", request.method)
-    print("Request URL:", request.url)
-    print("Form data:", request.form.to_dict())
-    print("Username:", repr(username))
-    print("Password received:", bool(password))
-    print("================================\n")
-
-    # Convert password into bytes for bcrypt
+        # NEVER print or log request.form here - it contains the plaintext password.
     password_bytes = password.encode("utf-8")
 
-    # Find user using User ID or phone number
-    user = AuthQueries.getLoginUser(
-        username,
-        role.upper()
-    )
+    user = AuthQueries.getLoginUser(username, role.upper())
 
-    # Debug information
-    print("\n---------- LOGIN DEBUG ----------")
-    print("Entered username/phone:", username)
-    print("Selected role:", role.upper())
-    print("User found:", user is not None)
-
-    # Check whether the user exists
-    if not user:
-        print("Login failed: User not found")
-
-        flash("User ID or password is incorrect.", "danger")
-
-        return render_template(
-            "login.html",
-            role=role,
-            username=username
-        ), 401
-
-    print("Database username:", user["username"])
-    print("Database role:", user["role"])
-    print("Account active:", user["is_active"])
-
-    # Get stored bcrypt password hash
-    stored_hash = user["hash_password"]
-
-    if isinstance(stored_hash, str):
-        stored_hash = stored_hash.encode("ascii")
-
-    # Verify password
     password_valid = False
-
-    if password_bytes and len(password_bytes) <= 72:
+    if user and password_bytes and len(password_bytes) <= 72:
+        stored_hash = user["hash_password"]
+        if isinstance(stored_hash, str):
+            stored_hash = stored_hash.encode("ascii")
         try:
-            password_valid = bcrypt.checkpw(
-                password_bytes,
-                stored_hash
-            )
-        except (ValueError, TypeError) as error:
-            print("Password verification error:", error)
+            password_valid = bcrypt.checkpw(password_bytes, stored_hash)
+        except (ValueError, TypeError):
+            password_valid = False
 
-    print("Password valid:", password_valid)
-    print("---------------------------------\n")
-
-    # Check password
-    if not password_valid:
+    if not user or not password_valid:
         flash("User ID or password is incorrect.", "danger")
+        return render_template("login.html", role=role, username=username), 401
 
-        return render_template(
-            "login.html",
-            role=role,
-            username=username
-        ), 401
-
-    # Check account status
     if not user["is_active"]:
         flash("This account is inactive.", "danger")
-
-        return render_template(
-            "login.html",
-            role=role,
-            username=username
-        ), 403
-
+        return render_template("login.html", role=role, username=username), 403
     # Create user session
     session.clear()
     session.permanent = True
@@ -941,8 +879,6 @@ def bad_request(err):
 
 if __name__ == "__main__":
     print(createTables())
-    app.run(
-        host="127.0.0.1",
-        port=5000,
-        debug=True
-    )
+    # Debug mode exposes an interactive console. Turn it on locally only, with FLASK_DEBUG=1 in .env.
+    app.run(host="127.0.0.1", port=5000,
+            debug=os.getenv("FLASK_DEBUG", "").strip().lower() in ("1", "true", "yes"))
