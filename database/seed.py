@@ -43,15 +43,16 @@ for who, ago, qty, grade, note in [("ravi123", 1, 250.5, "A", "Good quality"), (
 
 for ago, rates in [(1, (850, 700, 550)), (0, (875, 720, 570))]:
     for grade, per_kg in zip("ABC", rates):
-        query("INSERT INTO cashew_prices(price_date, quality_grade, price_per_kg, price_per_ton) VALUES(%s,%s,%s,%s)",
-              (day(ago), grade, per_kg, per_kg * 1000), commit=True)
+        query("INSERT INTO cashew_prices(price_date, quality_grade, price_per_kg, price_per_ton, source) "
+              "VALUES(%s,%s,%s,%s,%s)", (day(ago), grade, per_kg, per_kg * 1000, "Demo data"), commit=True)
 
 for place, temp, hum, rain, text in [("Srikakulam", 29.5, 75, 2.5, "Partly Cloudy"), ("Vizianagaram", 30.2, 70, 0, "Sunny"),
                                      ("Tekkali", 28.8, 80, 5.2, "Rainy"), ("Visakhapatnam", 30.0, 72, 0.5, "Sunny"),
                                      ("Vijayawada", 33.1, 60, 0, "Sunny")]:
-    query("INSERT INTO weather(location, weather_date, temperature_c, humidity_percent, rainfall_mm, condition_text) "
-          "VALUES(%s,%s,%s,%s,%s,%s)", (place, day(0), temp, hum, rain, text), commit=True)
-
+        query("INSERT INTO weather(location, weather_date, temperature_c, humidity_percent, rainfall_mm, "
+          "condition_text, source) VALUES(%s,%s,%s,%s,%s,%s,%s)",
+          (place, day(0), temp, hum, rain, text, "Demo data"), commit=True)
+        
 for buyer, farmer, stars, text in [("abcfoods", "ravi123", 5, "Excellent quality cashews"),
                                    ("abcfoods", "suresh123", 4, "Good quality and timely supply"),
                                    ("greenmart", "anitha123", 4, "Good farmer and quality products")]:
