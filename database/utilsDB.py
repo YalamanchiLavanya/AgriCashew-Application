@@ -1,6 +1,8 @@
 from datetime import date
 
-from database.connection import query
+from mysql.connector import IntegrityError
+
+from database.connection import execute, query
 
 
 class MarketQueries:
@@ -20,33 +22,39 @@ class MarketQueries:
 class ContactQueries:
     """The 'Contact buyer' / 'Contact farmer' messages."""
 
-    @staticmethod
+        @staticmethod
     def inbox(user_id):
+        """Requests sent TO me. sender_phone is NULL unless the request is ACCEPTED."""
         return query(
-            "SELECT c.*, u.phone AS sender_phone, COALESCE(b.full_name, f.full_name) AS sender_name "
+            "SELECT c.*, CASE WHEN c.status = 'ACCEPTED' THEN u.phone END AS sender_phone, "
+            "COALESCE(b.full_name, f.full_name) AS sender_name "
             "FROM contact_requests c JOIN users u ON u.user_id = c.sender_user_id "
             "LEFT JOIN buyers b ON b.user_id = u.user_id LEFT JOIN farmers f ON f.user_id = u.user_id "
             "WHERE c.receiver_user_id=%s ORDER BY c.contact_id DESC", (user_id,))
 
     @staticmethod
-    def sent(user_id):
-        return query("SELECT * FROM contact_requests WHERE sender_user_id=%s ORDER BY contact_id DESC", (user_id,))
-
-    @staticmethod
     def send(sender_user_id, receiver_user_id, message):
-        """Returns False if you already have a request waiting/accepted with this person."""
-        if query("SELECT 1 AS found FROM contact_requests WHERE sender_user_id=%s AND receiver_user_id=%s "
-                 "AND status != 'REJECTED'", (sender_user_id, receiver_user_id), one=True):
+        """Returns False if a PENDING or ACCEPTED request already exists between these two
+        people, in either direction. A declined one may be re-sent."""
+        if query("SELECT 1 AS found FROM contact_requests WHERE status IN ('PENDING','ACCEPTED') AND "
+                 "((sender_user_id=%s AND receiver_user_id=%s) OR (sender_user_id=%s AND receiver_user_id=%s))",
+                 (sender_user_id, receiver_user_id, receiver_user_id, sender_user_id), one=True):
             return False
-        query("INSERT INTO contact_requests(sender_user_id, receiver_user_id, message) VALUES(%s,%s,%s)",
-              (sender_user_id, receiver_user_id, message), commit=True)
+        try:
+            execute("INSERT INTO contact_requests(sender_user_id, receiver_user_id, message) VALUES(%s,%s,%s)",
+                    (sender_user_id, receiver_user_id, message))
+        except IntegrityError:      # two clicks at once: the UNIQUE index in MySQL allows only one PENDING
+            return False
         return True
 
     @staticmethod
     def respond(contact_id, user_id, status):
-        """Only the RECEIVER may accept or decline."""
-        query("UPDATE contact_requests SET status=%s WHERE contact_id=%s AND receiver_user_id=%s",
-              (status, contact_id, user_id), commit=True)
+        """Only the RECEIVER may answer, and only while the request is PENDING.
+        Returns the number of rows changed: 0 means nothing happened."""
+        return execute(
+            "UPDATE contact_requests SET status=%s "
+            "WHERE contact_id=%s AND receiver_user_id=%s AND status='PENDING'",
+            (status, contact_id, user_id))        
 
     @staticmethod
     def userExists(user_id, role):

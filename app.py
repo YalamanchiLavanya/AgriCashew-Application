@@ -282,7 +282,7 @@ def send_contact(receiver_user_id):
         flash("Message sent.", "success")
     else:
         flash(
-            "You already have a request with this person.",
+            "You already have a pending or accepted request with this person. Check Messages.",
             "info"
         )
 
@@ -300,19 +300,20 @@ def respond_contact(contact_id):
     if status not in ("ACCEPTED", "REJECTED"):
         abort(400)
 
-    ContactQueries.respond(
-        contact_id,
-        session["id"],
-        status
-    )
-
-    flash(
-        "Accepted. Their phone number is now visible."
-        if status == "ACCEPTED"
-        else "Declined.",
-        "success"
-    )
-
+       # respond() returns how many rows changed. 0 = not addressed to you, already answered, or missing.
+    if ContactQueries.respond(contact_id, session["id"], status):
+        flash(
+            "Accepted. Their phone number is now visible."
+            if status == "ACCEPTED"
+            else "Declined.",
+            "success"
+        )
+    else:
+        flash(
+            "That request can't be answered. It isn't addressed to you, "
+            "or it was already answered.",
+            "danger"
+        )
     return redirect(
         url_for(
             "farmer_dashboard"
