@@ -8,6 +8,7 @@ from urllib.request import urlopen
 from flask import flash, redirect, session, url_for
 
 from database import MarketQueries
+from decimal import Decimal, InvalidOperation
 
 DEMO = "Demo data"
 # ------------------------------------------------------------------
@@ -108,7 +109,19 @@ def get_weather(address):
                 "as_of": fmt_date(row["weather_date"]), "is_demo": row.get("source") == DEMO}
     return None
 
-
+def parse_coordinates(lat_raw, lon_raw):
+    """Farm location from the form -> (Decimal lat, Decimal lon), or raises ValueError.
+    The range is India's, which also catches the classic mistake of swapping the two boxes."""
+    try:
+        lat, lon = Decimal((lat_raw or "").strip()), Decimal((lon_raw or "").strip())
+    except InvalidOperation:
+        raise ValueError("Latitude and longitude must be numbers, like 18.2949 and 83.8938.")
+    if not (lat.is_finite() and lon.is_finite()):
+        raise ValueError("Latitude and longitude must be real numbers.")
+    if not (Decimal(6) <= lat <= Decimal(38) and Decimal(68) <= lon <= Decimal(98)):
+        raise ValueError("That is outside India. Latitude should be about 8-37 and longitude about 68-97 "
+                         "(did you swap them?).")
+    return lat.quantize(Decimal("0.0000001")), lon.quantize(Decimal("0.0000001"))
 # ------------------------------------------------------------------
 #  Small formatters used by the templates
 # ------------------------------------------------------------------
