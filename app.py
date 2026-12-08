@@ -374,7 +374,7 @@ def farmer_dashboard():
             if request.args.get("unit") == "ton"
             else "kg"
         ),
-        prices=MarketQueries.todayPrices(),
+        prices=MarketQueries.latestPrices(),
         ratings=RatingQueries.ofFarmer(fid),
         harvests=FarmerQueries.getHarvests(fid),
         today=date.today().isoformat(),
@@ -685,7 +685,7 @@ def buyer_dashboard():
             if request.args.get("unit") == "ton"
             else "kg"
         ),
-        prices=MarketQueries.todayPrices(),
+        prices=MarketQueries.latestPrices(),
         farmers=FarmerQueries.listAll(),
         contact_state=ContactQueries.stateWith(session["id"]),
         my_ratings=RatingQueries.givenByBuyer(me["buyer_id"]),
