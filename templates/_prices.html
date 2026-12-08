@@ -1,0 +1,30 @@
+{# Shared by both dashboards, so prices are calculated and labelled the same way.
+   Needs: prices (from MarketQueries.latestPrices) and unit ('kg' or 'ton') #}
+{% if prices %}
+  <table class="price-table">
+    <thead>
+      <tr><th>Quality</th><th>Price / {{ unit }}</th></tr>
+    </thead>
+    <tbody>
+      {% for p in prices %}
+        <tr>
+          <td>
+            <span class="grade-dot" data-grade="{{ p.quality_grade }}">{{ p.quality_grade }}</span>
+            Grade {{ p.quality_grade }}
+          </td>
+          <td>{{ (p.per_kg if unit == 'kg' else p.per_ton)|inr }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="stat-foot">
+    Latest saved prices, dated {{ prices[0].price_date|fmt_date }}
+    · Source: {{ prices|map(attribute='source')|unique|join(', ') }}
+    {% if prices|selectattr('is_demo')|list %}<span class="status-badge pending">Demo data</span>{% endif %}
+    <br>
+    Per ton = per kg &times; 1000.
+  </div>
+{% else %}
+  <p class="empty-note">No prices have been saved yet.</p>
+{% endif %}
