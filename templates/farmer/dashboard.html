@@ -515,6 +515,30 @@
       <div class="card-head">
         <div>&#128101; Nearby farmers - connect for farming advice</div>
       </div>
+            {% if nearby_mode == 'area' %}
+        <p class="form-sub">
+          Your farm location isn't set yet, so farmers from your own area are listed first.
+          Save your farm location to sort by distance.
+        </p>
+      {% endif %}
+
+      <form class="inline-form" method="post" action="{{ url_for('farmer_farm_location') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="field-row">
+          <label class="field">
+            <span class="field-label">Farm latitude</span>
+            <input name="latitude" inputmode="decimal" placeholder="e.g. 18.2949"
+                   value="{{ farm.latitude if farm and farm.latitude is not none else '' }}">
+          </label>
+          <label class="field">
+            <span class="field-label">Farm longitude</span>
+            <input name="longitude" inputmode="decimal" placeholder="e.g. 83.8938"
+                   value="{{ farm.longitude if farm and farm.longitude is not none else '' }}">
+          </label>
+          <button type="submit" class="btn-primary small">Save location</button>
+          <button type="submit" class="btn-ghost small" name="use_address" value="1">Use my address</button>
+        </div>
+      </form>
 
       <ul class="mini-list roomy">
 
@@ -533,8 +557,10 @@
               <p class="muted">
                 &#128205; {{ f.address }}
 
-                {% if f.distance_km is defined and f.distance_km is not none %}
-                  · {{ f.distance_km }} km away
+                {% if nearby_mode == 'distance' %}
+                  {% if f.distance_km is not none %}· {{ f.distance_km }} km away{% else %}· farm location not set{% endif %}
+                {% elif f.same_area %}
+                  · same area
                 {% endif %}
               </p>
 
