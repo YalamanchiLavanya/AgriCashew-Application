@@ -1,0 +1,23 @@
+{# Shared by the farmer and buyer dashboards. Needs: weather (a dict from utils.get_weather, or None) #}
+{% if weather %}
+  <div class="weather-main">
+    {{ weather.temp }}°C
+    <span>{{ weather.text }}</span>
+  </div>
+
+  <div class="stat-foot">
+    {% if weather.source == 'live' %}
+      <span class="status-badge accepted">Live</span> reading as of {{ weather.as_of }}
+    {% else %}
+      <span class="status-badge pending">Saved reading</span> dated {{ weather.as_of }} (live weather is unavailable right now)
+      {% if weather.is_demo %}<span class="status-badge pending">Demo data</span>{% endif %}
+    {% endif %}
+    <br>
+    Matched location: <strong>{{ weather.place }}</strong>
+    · humidity {{ weather.humidity }}%
+    {% if weather.wind is not none %}· wind {{ weather.wind }} km/h{% endif %}
+    {% if weather.rain is not none %}· rain {{ weather.rain }} mm{% endif %}
+  </div>
+{% else %}
+  <p class="empty-note">Couldn't find weather for that place. Try just the town name.</p>
+{% endif %}
