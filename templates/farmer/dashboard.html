@@ -401,7 +401,8 @@
       <ul class="mini-list roomy">
 
         {% for b in buyers %}
-          {% set c = sent_to.get(b.user_id) %}
+          {% set c = contact_state.get(b.user_id) %}
+          {% set mine = my_ratings.get(b.buyer_id) %}
 
           <li class="contact-row stack">
 
@@ -419,9 +420,8 @@
                 <p class="muted">
                   &#128205; {{ b.address }} · {{ b.experience_years }} yrs in trade
                 </p>
-
-                {% if c and c.status == 'ACCEPTED' %}
-                  <p class="muted">&#128222; {{ b.phone }}</p>
+                {% if c and c.status == 'ACCEPTED' and c.phone %}
+                  <p class="muted">&#128222; {{ c.phone }}</p>
                 {% endif %}
               </div>
 
@@ -431,7 +431,7 @@
 
                   {% set contact_status = c.status|upper %}
                   <span class="status-badge {{ 'accepted' if contact_status == 'ACCEPTED' else ('rejected' if contact_status == 'REJECTED' else 'pending') }}">
-                    {{ c.status }}
+                    {{ 'AWAITING YOUR REPLY' if (c.status == 'PENDING' and c.incoming) else c.status }}
                   </span>
 
                 {% else %}
@@ -457,18 +457,20 @@
 
                 {% endif %}
 
-                <a
-                  class="btn-linklike"
-                  href="{{ url_for('farmer_dashboard', rate=b.buyer_id, _anchor='buyers') }}"
-                >
-                  Rate this buyer
-                </a>
+                {% if c and c.status == 'ACCEPTED' %}
+                    <a class="btn-linklike"
+                      href="{{ url_for('farmer_dashboard', rate=b.buyer_id, _anchor='buyers') }}">
+                      {{ 'Edit your review' if mine else 'Rate this buyer' }}
+                    </a>
+                  {% else %}
+                    <span class="muted">You can rate this buyer after they accept contact.</span>
+                  {% endif %}
 
               </div>
             </div>
 
 
-            {% if rate_buyer_id == b.buyer_id %}
+            {% if rate_buyer_id == b.buyer_id and c and c.status == 'ACCEPTED' %}
               <form
                 class="inline-form rate-form"
                 method="post"

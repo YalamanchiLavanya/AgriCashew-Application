@@ -322,7 +322,11 @@ def respond_contact(contact_id):
         )
     )
 
-
+RATING_MESSAGES = {
+    "saved": ("Thanks, your review was saved.", "success"),
+    "updated": ("Your review was updated.", "success"),
+    "not_allowed": ("You can review someone only after they have accepted a contact request with you.", "danger"),
+}
 # ======================================================================
 # FARMER
 # ======================================================================
@@ -355,10 +359,8 @@ def farmer_dashboard():
             "incoming": c["connected_farmer_id"] == fid
         }
 
-    sent_to = {}
+    
 
-    for c in reversed(ContactQueries.sent(session["id"])):
-        sent_to[c["receiver_user_id"]] = c
 
     equipment = FarmerQueries.getEquipment()
 
@@ -378,7 +380,8 @@ def farmer_dashboard():
         today=date.today().isoformat(),
         editing=request.args.get("edit") == "1",
         buyers=BuyerQueries.listAll(),
-        sent_to=sent_to,
+        contact_state=ContactQueries.stateWith(session["id"]),
+        my_ratings=RatingQueries.givenByFarmer(fid),
         inbox=ContactQueries.inbox(session["id"]),
         nearby=FarmerQueries.getNearby(fid),
         connections=connections,
@@ -651,19 +654,14 @@ def farmer_rate_buyer(buyer_id):
     if rating not in (1, 2, 3, 4, 5):
         abort(400)
 
-    RatingQueries.rateBuyer(
-        _my_farmer_id(),
-        buyer_id,
-        rating,
+    result = RatingQueries.rateBuyer(
+        _my_farmer_id(), buyer_id, rating,
         request.form.get("review", "").strip()[:500]
     )
 
-    flash("Thanks for your rating.", "success")
+    flash(*RATING_MESSAGES[result])
 
-    return redirect(
-        url_for("farmer_dashboard", _anchor="buyers")
-    )
-
+    return redirect(url_for("farmer_dashboard", _anchor="buyers"))
 
 
 
@@ -677,10 +675,6 @@ def buyer_dashboard():
 
     me = BuyerQueries.getProfile(session["id"])
 
-    sent_to = {}
-
-    for c in reversed(ContactQueries.sent(session["id"])):
-        sent_to[c["receiver_user_id"]] = c
 
     return render_template(
         "buyer/dashboard.html",
@@ -693,7 +687,8 @@ def buyer_dashboard():
         ),
         prices=MarketQueries.todayPrices(),
         farmers=FarmerQueries.listAll(),
-        sent_to=sent_to,
+        contact_state=ContactQueries.stateWith(session["id"]),
+        my_ratings=RatingQueries.givenByBuyer(me["buyer_id"]),
         inbox=ContactQueries.inbox(session["id"]),
         editing=request.args.get("edit") == "1",
         rate_farmer_id=request.args.get("rate", type=int)
@@ -752,20 +747,14 @@ def buyer_rate_farmer(farmer_id):
     if rating not in (1, 2, 3, 4, 5):
         abort(400)
 
-    RatingQueries.rateFarmer(
-        BuyerQueries.getBuyerId(session["id"]),
-        farmer_id,
-        rating,
+    result = RatingQueries.rateFarmer(
+        BuyerQueries.getBuyerId(session["id"]), farmer_id, rating,
         request.form.get("review", "").strip()[:500]
     )
 
-    flash("Thanks for your rating.", "success")
+    flash(*RATING_MESSAGES[result])
 
-    return redirect(
-        url_for("buyer_dashboard", _anchor="farmers")
-    )
-
-
+    return redirect(url_for("buyer_dashboard", _anchor="farmers"))
 # ======================================================================
 # ERROR HANDLERS
 # ======================================================================

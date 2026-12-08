@@ -3,10 +3,11 @@
 
 {% block title %}Buyer Dashboard - AgriCashew{% endblock %}
 
+{% block body_class %}buyer-page{% endblock %}
+
 {% block content %}
 
-<div class="dash">
-
+<div class="dash buyer-dashboard">
     <!-- Dashboard Header -->
     <header class="dash-header">
 
@@ -294,7 +295,7 @@
 
                 {% for f in farmers %}
 
-                    {% set c = sent_to.get(f.user_id) %}
+               contact_state.get(f.user_id) ,plus {% set mine = my_ratings.get(f.farmer_id) %}
 
                     <li class="contact-row stack">
 
@@ -363,7 +364,7 @@
                                 {% if c and c.status == 'ACCEPTED' %}
 
                                     <p class="muted">
-                                        &#128222; {{ f.phone }}
+                                        &#128222; {{ c.phone }}
                                     </p>
 
                                 {% endif %}
@@ -420,18 +421,16 @@
                                 {% endif %}
 
 
-                                <a class="btn-linklike"
-                                   href="{{ url_for('buyer_dashboard', rate=f.farmer_id, _anchor='farmers') }}">
-                                    Rate This Farmer
-                                </a>
+                                {% if c and c.status == 'ACCEPTED' %}…{% else %}<span class="muted">Rate after they accept contact.</span>{% endif %}
+                                {{ 'Edit your review' if mine else 'Rate This Farmer' }}
 
                             </div>
 
                         </div>
 
 
-                        <!-- Rating Form -->
-                        {% if rate_farmer_id == f.farmer_id %}
+                                                <!-- Rating Form -->
+                        {% if rate_farmer_id == f.farmer_id and c and c.status == 'ACCEPTED' %}
 
                             <form class="inline-form rate-form"
                                   method="POST"
@@ -453,7 +452,8 @@
 
                                             {% for n in [5,4,3,2,1] %}
 
-                                                <option value="{{ n }}">
+                                                <option value="{{ n }}"
+                                                        {% if mine and mine.rating == n %}selected{% endif %}>
                                                     {{ n }} - {{ '★' * n }}
                                                 </option>
 
@@ -473,6 +473,7 @@
                                         <input type="text"
                                                name="review"
                                                maxlength="500"
+                                               value="{{ mine.review if mine and mine.review else '' }}"
                                                placeholder="How was the cashew quality?">
 
                                     </label>
@@ -480,7 +481,7 @@
 
                                     <button type="submit"
                                             class="btn-primary small">
-                                        Submit Rating
+                                        {{ 'Update Rating' if mine else 'Submit Rating' }}
                                     </button>
 
                                 </div>
