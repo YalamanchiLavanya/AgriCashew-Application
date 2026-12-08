@@ -9,7 +9,7 @@ from flask import flash, redirect, session, url_for
 
 from database import MarketQueries
 
-
+DEMO = "Demo data"
 # ------------------------------------------------------------------
 #  CSRF - stops other websites from submitting your forms for you
 # ------------------------------------------------------------------
@@ -53,26 +53,39 @@ _cache = {}          # place -> (time, data): don't call the weather service on 
 CACHE_SECONDS = 900
 
 
+def geocode(place):
+    """'Srikakulam' -> {'latitude', 'longitude', 'label'} for the best match in India, or None."""
+    try:
+        geo = json.load(urlopen(
+            f"https://geocoding-api.open-meteo.com/v1/search?name={quote(place)}&count=1"
+            "&language=en&format=json&countryCode=IN", timeout=4))
+        if not geo.get("results"):
+            return None
+        g = geo["results"][0]
+        return {"latitude": g["latitude"], "longitude": g["longitude"],
+                "label": ", ".join(x for x in (g.get("name"), g.get("admin1")) if x)}
+    except Exception:
+        return None
+
+
 def live_weather(place):
     key = place.lower()
     hit = _cache.get(key)
     if hit and time.time() - hit[0] < CACHE_SECONDS:
         return hit[1]
     try:
-        geo = json.load(urlopen(
-            f"https://geocoding-api.open-meteo.com/v1/search?name={quote(place)}&count=1&language=en&format=json",
-            timeout=4))
-        if not geo.get("results"):
+        g = geocode(place)
+        if not g:
             return None
-        g = geo["results"][0]
         w = json.load(urlopen(
             f"https://api.open-meteo.com/v1/forecast?latitude={g['latitude']}&longitude={g['longitude']}"
             "&current=temperature_2m,relative_humidity_2m,wind_speed_10m,precipitation,weather_code&timezone=auto",
             timeout=4))
         c = w["current"]
-        data = {"place": ", ".join(x for x in (g.get("name"), g.get("admin1")) if x),
+        data = {"place": g["label"],              # the place the service MATCHED, not just what was typed
                 "temp": c["temperature_2m"], "humidity": c["relative_humidity_2m"], "wind": c["wind_speed_10m"],
-                "rain": c["precipitation"], "text": WMO.get(c["weather_code"], "Current conditions"), "source": "live"}
+                "rain": c["precipitation"], "text": WMO.get(c["weather_code"], "Current conditions"),
+                "source": "live", "as_of": str(c.get("time", "")).replace("T", " "), "is_demo": False}
         _cache[key] = (time.time(), data)
         return data
     except Exception:
@@ -80,7 +93,8 @@ def live_weather(place):
 
 
 def get_weather(address):
-    """address like 'Srikakulam, Andhra Pradesh' -> weather dict, or None."""
+    """address like 'Srikakulam, Andhra Pradesh' -> weather dict, or None.
+    dict['source'] is 'live' (as_of = reading time) or 'saved' (as_of = the saved row's date)."""
     place = (address or "").split(",")[0].strip()
     if not place:
         return None
@@ -89,8 +103,9 @@ def get_weather(address):
         return data
     row = MarketQueries.storedWeather(place)
     if row:
-        return {"place": place, "temp": row["temperature_c"], "humidity": row["humidity_percent"], "wind": None,
-                "rain": row["rainfall_mm"], "text": row["condition_text"], "source": "saved"}
+        return {"place": row["location"], "temp": row["temperature_c"], "humidity": row["humidity_percent"],
+                "wind": None, "rain": row["rainfall_mm"], "text": row["condition_text"], "source": "saved",
+                "as_of": fmt_date(row["weather_date"]), "is_demo": row.get("source") == DEMO}
     return None
 
 
