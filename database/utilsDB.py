@@ -5,19 +5,26 @@ from mysql.connector import IntegrityError
 from database.connection import execute, query
 
 _RANK = {"REJECTED": 0, "PENDING": 1, "ACCEPTED": 2}
-
+DEMO = "Demo data"
 class MarketQueries:
     @staticmethod
-    def todayPrices():
-        """Prices of the most recent day that has any."""
-        return query("SELECT * FROM cashew_prices WHERE price_date = "
-                     "(SELECT MAX(price_date) FROM cashew_prices) ORDER BY quality_grade")
+    def latestPrices():
+        """Prices of the most recent SAVED date (not necessarily today: the dashboards print the
+        date and the source). Both dashboards use this one function, so per ton is calculated the
+        same way everywhere:  per ton = per kg x 1000."""
+        rows = query("SELECT price_date, quality_grade, price_per_kg AS per_kg, source FROM cashew_prices "
+                     "WHERE price_date = (SELECT MAX(price_date) FROM cashew_prices) ORDER BY quality_grade")
+        for r in rows:
+            r["per_ton"] = r["per_kg"] * 1000
+            r["is_demo"] = r["source"] == DEMO
+        return rows
 
     @staticmethod
     def storedWeather(place):
-        """Saved weather - the backup used when the live weather service can't be reached."""
-        return query("SELECT * FROM weather WHERE location LIKE %s ORDER BY weather_date DESC LIMIT 1",
-                     (f"%{place}%",), one=True)
+        """Latest saved reading for exactly this place (the backup when the live service fails).
+        An exact match, so a short text no longer finds the wrong town."""
+        return query("SELECT * FROM weather WHERE LOWER(location) = LOWER(%s) "
+                     "ORDER BY weather_date DESC, weather_id DESC LIMIT 1", (place,), one=True)
 
 
 class ContactQueries:
