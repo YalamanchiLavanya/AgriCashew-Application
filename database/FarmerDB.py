@@ -2,6 +2,9 @@ from math import asin, cos, radians, sin, sqrt
 from datetime import date
 
 from database.connection import query
+from mysql.connector import IntegrityError
+
+from database.connection import execute, query, transaction
 
 FARMER_SELECT = """
 SELECT f.farmer_id, f.user_id, f.farmer_code, f.full_name, f.address, f.experience_years, u.phone,
@@ -114,45 +117,94 @@ class FarmerQueries:
 
     @staticmethod
     def requestEquipment(equipment_id, farmer_id):
-        owner = query("SELECT farmer_id FROM equipment WHERE equipment_id=%s", (equipment_id,), one=True)
-        if not owner or owner["farmer_id"] == farmer_id:
-            return False
-        if query("SELECT 1 AS found FROM equipment_requests WHERE equipment_id=%s AND requester_farmer_id=%s",
-                 (equipment_id, farmer_id), one=True):
-            return False
-        query("INSERT INTO equipment_requests(equipment_id, requester_farmer_id, request_date) VALUES(%s,%s,%s)",
-              (equipment_id, farmer_id, date.today().isoformat()), commit=True)
-        return True
+        """Returns 'sent', 'missing', 'own', 'busy' (on loan) or 'duplicate' (already asked).
+        A fresh request IS allowed after an earlier one was returned or rejected."""
+        try:
+            with transaction() as cur:
+                cur.execute("SELECT farmer_id, availability_status FROM equipment "
+                            "WHERE equipment_id=%s FOR UPDATE", (equipment_id,))
+                item = cur.fetchone()
+                if not item:
+                    return "missing"
+                if item["farmer_id"] == farmer_id:
+                    return "own"
+                if item["availability_status"] != "AVAILABLE":
+                    return "busy"
+                cur.execute("SELECT 1 AS found FROM equipment_requests WHERE equipment_id=%s "
+                            "AND requester_farmer_id=%s AND status='PENDING'", (equipment_id, farmer_id))
+                if cur.fetchone():
+                    return "duplicate"
+                cur.execute("INSERT INTO equipment_requests(equipment_id, requester_farmer_id, request_date) "
+                            "VALUES(%s,%s,%s)", (equipment_id, farmer_id, date.today().isoformat()))
+                return "sent"
+        except IntegrityError:
+            return "duplicate"
 
     @staticmethod
     def getIncomingEquipmentRequests(farmer_id):
+        """Requests for MY equipment. The borrower's phone is only filled in once I approved."""
         return query(
-            "SELECT r.*, e.equipment_name, f.full_name AS requester_name, u.phone AS requester_phone "
+            "SELECT r.*, e.equipment_name, e.availability_status AS equipment_status, "
+            "f.full_name AS requester_name, "
+            "CASE WHEN r.status = 'APPROVED' THEN u.phone END AS requester_phone "
             "FROM equipment_requests r JOIN equipment e ON e.equipment_id = r.equipment_id "
             "JOIN farmers f ON f.farmer_id = r.requester_farmer_id JOIN users u ON u.user_id = f.user_id "
             "WHERE e.farmer_id=%s ORDER BY r.request_id DESC", (farmer_id,))
 
     @staticmethod
     def getMyEquipmentRequests(farmer_id):
-        return query("SELECT * FROM equipment_requests WHERE requester_farmer_id=%s", (farmer_id,))
+        """OLDEST first, so when app.py builds a dict the NEWEST request per item wins."""
+        return query("SELECT * FROM equipment_requests WHERE requester_farmer_id=%s ORDER BY request_id",
+                     (farmer_id,))
 
     @staticmethod
     def respondEquipmentRequest(request_id, owner_farmer_id, status):
-        """Only the OWNER of the equipment may approve / reject / mark returned."""
-        query("UPDATE equipment_requests SET status=%s WHERE request_id=%s AND equipment_id IN "
-              "(SELECT equipment_id FROM equipment WHERE farmer_id=%s)",
-              (status, request_id, owner_farmer_id), commit=True)
+        """The OWNER approves / rejects / marks returned. Returns a result code:
+        'done' | 'not_found' | 'wrong_state' | 'on_loan'
+
+        APPROVED: request -> APPROVED and equipment -> UNAVAILABLE in ONE transaction.
+        RETURNED: request -> RETURNED and equipment -> AVAILABLE again, in ONE transaction.
+        SELECT ... FOR UPDATE locks the item, so two approvals at the same moment cannot both win."""
+        needs = {"APPROVED": "PENDING", "REJECTED": "PENDING", "RETURNED": "APPROVED"}[status]
+        try:
+            with transaction() as cur:
+                cur.execute(
+                    "SELECT r.status, e.equipment_id, e.availability_status "
+                    "FROM equipment_requests r JOIN equipment e ON e.equipment_id = r.equipment_id "
+                    "WHERE r.request_id=%s AND e.farmer_id=%s FOR UPDATE", (request_id, owner_farmer_id))
+                row = cur.fetchone()
+                if not row:
+                    return "not_found"
+                if row["status"] != needs:
+                    return "wrong_state"
+                if status == "APPROVED" and row["availability_status"] != "AVAILABLE":
+                    return "on_loan"
+                cur.execute("UPDATE equipment_requests SET status=%s WHERE request_id=%s AND status=%s",
+                            (status, request_id, needs))
+                if cur.rowcount != 1:
+                    raise RuntimeError("request changed while updating")      # rolls everything back
+                if status in ("APPROVED", "RETURNED"):
+                    cur.execute("UPDATE equipment SET availability_status=%s WHERE equipment_id=%s",
+                                ("UNAVAILABLE" if status == "APPROVED" else "AVAILABLE", row["equipment_id"]))
+                return "done"
+        except IntegrityError:      # the one-active-loan index refused a second approval
+            return "on_loan"
 
     @staticmethod
     def deleteEquipment(equipment_id, farmer_id):
-        """Delete only equipment owned by this farmer."""
-        query(
-            "DELETE FROM equipment_requests WHERE equipment_id=%s "
-            "AND equipment_id IN "
-            "(SELECT equipment_id FROM equipment WHERE farmer_id=%s)",
-            (equipment_id, farmer_id),
-            commit=True
-        )
+        """Returns 'deleted' | 'not_found' | 'on_loan' (blocked while someone has it)."""
+        with transaction() as cur:
+            cur.execute("SELECT equipment_id FROM equipment WHERE equipment_id=%s AND farmer_id=%s FOR UPDATE",
+                        (equipment_id, farmer_id))
+            if not cur.fetchone():
+                return "not_found"
+            cur.execute("SELECT 1 AS found FROM equipment_requests WHERE equipment_id=%s AND status='APPROVED'",
+                        (equipment_id,))
+            if cur.fetchone():
+                return "on_loan"
+            cur.execute("DELETE FROM equipment_requests WHERE equipment_id=%s", (equipment_id,))
+            cur.execute("DELETE FROM equipment WHERE equipment_id=%s", (equipment_id,))
+            return "deleted" if cur.rowcount == 1 else "not_found"
 
         return query(
             "DELETE FROM equipment WHERE equipment_id=%s AND farmer_id=%s",

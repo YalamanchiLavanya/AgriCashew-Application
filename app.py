@@ -592,21 +592,17 @@ def farmer_add_equipment():
 @login_required("FARMER")
 def farmer_request_equipment(equipment_id):
 
-    if FarmerQueries.requestEquipment(
-        equipment_id,
-        _my_farmer_id()
-    ):
-        flash("Borrow request sent to the owner.", "success")
-    else:
-        flash(
-            "Can't request this item "
-            "(it's yours, or you already asked).",
-            "info"
-        )
+    result = FarmerQueries.requestEquipment(equipment_id, _my_farmer_id())
 
-    return redirect(
-        url_for("farmer_dashboard", _anchor="equipment")
-    )
+    flash(*{
+        "sent": ("Borrow request sent to the owner.", "success"),
+        "missing": ("That equipment no longer exists.", "danger"),
+        "own": ("That's your own equipment.", "info"),
+        "busy": ("That item is on loan right now. Ask again once it is returned.", "info"),
+        "duplicate": ("You already have a request waiting for this item.", "info"),
+    }[result])
+
+    return redirect(url_for("farmer_dashboard", _anchor="equipment"))
 
 
 @app.post("/farmer/equipment-request/<int:request_id>/respond")
@@ -618,18 +614,33 @@ def farmer_respond_equipment(request_id):
     if status not in ("APPROVED", "REJECTED", "RETURNED"):
         abort(400)
 
-    FarmerQueries.respondEquipmentRequest(
-        request_id,
-        _my_farmer_id(),
-        status
-    )
+    result = FarmerQueries.respondEquipmentRequest(request_id, _my_farmer_id(), status)
 
-    flash("Updated.", "success")
+    flash(*{
+        "done": ({"APPROVED": "Approved. The item is now marked on loan.",
+                  "REJECTED": "Request declined.",
+                  "RETURNED": "Marked as returned. The item is available again."}[status], "success"),
+        "not_found": ("That request doesn't exist or isn't for your equipment.", "danger"),
+        "wrong_state": ("That request was already answered, so nothing changed.", "danger"),
+        "on_loan": ("This item is already on loan to someone else. Mark it returned first.", "danger"),
+    }[result])
 
-    return redirect(
-        url_for("farmer_dashboard", _anchor="equipment")
-    )
+    return redirect(url_for("farmer_dashboard", _anchor="equipment"))
 
+
+@app.post("/farmer/equipment/<int:equipment_id>/delete")
+@login_required("FARMER")
+def farmer_delete_equipment(equipment_id):
+
+    result = FarmerQueries.deleteEquipment(equipment_id, _my_farmer_id())
+
+    flash(*{
+        "deleted": ("Equipment listing deleted.", "success"),
+        "not_found": ("Nothing was deleted. That listing doesn't exist or isn't yours.", "danger"),
+        "on_loan": ("Can't delete this item while it is on loan. Mark it returned first.", "danger"),
+    }[result])
+
+    return redirect(url_for("farmer_dashboard", _anchor="equipment"))
 
 @app.post("/farmer/rate/<int:buyer_id>")
 @login_required("FARMER")
@@ -654,19 +665,6 @@ def farmer_rate_buyer(buyer_id):
     )
 
 
-@app.post("/farmer/equipment/<int:equipment_id>/delete")
-@login_required("FARMER")
-def farmer_delete_equipment(equipment_id):
-
-    fid = _my_farmer_id()
-
-    FarmerQueries.deleteEquipment(equipment_id, fid)
-
-    flash("Equipment listing deleted.", "success")
-
-    return redirect(
-        url_for("farmer_dashboard", _anchor="equipment")
-    )
 
 
 # ======================================================================
