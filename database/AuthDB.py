@@ -1,5 +1,5 @@
 from database.connection import DatabaseConnection, query
-
+from database.connection import query, transaction
 
 class AuthQueries:
     """Everything about accounts: sign up and log in."""
@@ -15,34 +15,29 @@ class AuthQueries:
 
     @staticmethod
     def createAccount(role, name, phone, address, experience, username, password_hash):
-        """Creates the users row AND the farmers/buyers row together.
-        If the second insert fails, the first one is rolled back (all-or-nothing)."""
-        connection = DatabaseConnection()
-        cursor = connection.cursor()
-        try:
-            cursor.execute(
+        """Creates the users row AND the farmers/buyers row (AND the farm row for a farmer)
+        together. If any insert fails, all of them are rolled back."""
+        with transaction() as cur:
+            cur.execute(
                 "INSERT INTO users(username, hash_password, role, phone) VALUES(%s,%s,%s,%s)",
                 (username, password_hash, role, phone))
-            user_id = cursor.lastrowid
+            user_id = cur.lastrowid
             if role == "FARMER":
-                cursor.execute(
+                cur.execute(
                     "INSERT INTO farmers(user_id, farmer_code, full_name, address, experience_years) "
                     "VALUES(%s,%s,%s,%s,%s)",
                     (user_id, f"F{user_id:03d}", name, address, experience))
+                # an empty-location farm row, so the farmer can save coordinates later
+                cur.execute(
+                    "INSERT INTO farms(farmer_id, farm_name, address) VALUES(%s,%s,%s)",
+                    (cur.lastrowid, f"{name}'s farm"[:100], address))
             else:
-                cursor.execute(
+                cur.execute(
                     "INSERT INTO buyers(user_id, buyer_code, full_name, address, experience_years) "
                     "VALUES(%s,%s,%s,%s,%s)",
                     (user_id, f"B{user_id:03d}", name, address, experience))
-            connection.commit()
             return user_id
-        except Exception:
-            connection.rollback()
-            raise
-        finally:
-            cursor.close()
-            connection.close()
-
+        
     @staticmethod
     def getLoginUser(username, role):
             return query(
