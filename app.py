@@ -363,7 +363,7 @@ def farmer_dashboard():
 
 
     equipment = FarmerQueries.getEquipment()
-
+    nearby, nearby_mode = FarmerQueries.getNearby(fid, me["address"])
     return render_template(
         "farmer/dashboard.html",
         me=me,
@@ -383,7 +383,9 @@ def farmer_dashboard():
         contact_state=ContactQueries.stateWith(session["id"]),
         my_ratings=RatingQueries.givenByFarmer(fid),
         inbox=ContactQueries.inbox(session["id"]),
-        nearby=FarmerQueries.getNearby(fid),
+        nearby=nearby,
+        nearby_mode=nearby_mode,
+        farm=FarmerQueries.getFarm(fid),
         connections=connections,
         others_equipment=[
             e for e in equipment
@@ -409,7 +411,33 @@ def _my_farmer_id():
         session["id"]
     )["farmer_id"]
 
+@app.post("/farmer/farm-location")
+@login_required("FARMER")
+def farmer_farm_location():
+    """Gives 'Nearby farmers' something to measure from. Either type the coordinates, or press
+    'Use my address' and the town is looked up."""
+    me = FarmerQueries.getProfile(session["id"])
+    back = url_for("farmer_dashboard", _anchor="nearby")
 
+    if request.form.get("use_address"):
+        town = (me["address"] or "").split(",")[0].strip()
+        found = geocode(town) if town else None
+        if not found:
+            flash("Couldn't look up your address right now. Type the latitude and longitude instead.", "danger")
+            return redirect(back)
+        lat, lon, label = found["latitude"], found["longitude"], found["label"]
+    else:
+        try:
+            lat, lon = parse_coordinates(request.form.get("latitude"), request.form.get("longitude"))
+        except ValueError as err:
+            flash(str(err), "danger")
+            return redirect(back)
+        label = None
+
+    FarmerQueries.setFarmLocation(me["farmer_id"], f"{me['full_name']}'s farm"[:100], me["address"], lat, lon)
+    flash(f"Farm location saved{' (matched ' + label + ')' if label else ''}. "
+          "Nearby farmers are now sorted by distance.", "success")
+    return redirect(back)
 @app.post("/farmer/profile")
 @login_required("FARMER")
 def farmer_profile():
