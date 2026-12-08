@@ -37,38 +37,14 @@
 
     <div class="dash-grid">
 
-        <!-- Today's Weather -->
+                <!-- Weather -->
         <div class="stat-card">
 
             <div class="stat-head">
-                &#127780;&#65039; Today's Weather
+                &#127780;&#65039; Weather near you
             </div>
 
-            {% if weather %}
-
-                {% if weather is mapping %}
-
-                    <h3>{{ weather.get('temperature', 'N/A') }}°C</h3>
-
-                    <p>
-                        {{ weather.get('description', weather.get('condition', 'Weather information')) }}
-                    </p>
-
-                    {% if weather.get('humidity') is not none %}
-                        <p>Humidity: {{ weather.get('humidity') }}%</p>
-                    {% endif %}
-
-                {% else %}
-
-                    <p>{{ weather }}</p>
-
-                {% endif %}
-
-            {% else %}
-
-                <p class="muted">Weather information is currently unavailable.</p>
-
-            {% endif %}
+            {% include "_weather.html" %}
 
         </div>
 
@@ -77,61 +53,17 @@
         <div class="stat-card">
 
             <div class="stat-head">
-                &#128176; Today's Cashew Prices
+                &#128176; Cashew prices
             </div>
 
             <div class="row-actions">
-
-                <a class="btn-ghost small"
-                   href="{{ url_for('buyer_dashboard', unit='kg') }}">
-                    Per KG
-                </a>
-
-                <a class="btn-ghost small"
-                   href="{{ url_for('buyer_dashboard', unit='ton') }}">
-                    Per Ton
-                </a>
-
+                <a class="btn-ghost small" href="{{ url_for('buyer_dashboard', unit='kg') }}">Per KG</a>
+                <a class="btn-ghost small" href="{{ url_for('buyer_dashboard', unit='ton') }}">Per Ton</a>
             </div>
 
-            {% if prices %}
-
-                <div class="mini-list">
-
-                    {% for p in prices %}
-
-                        <div class="contact-row">
-
-                            <div>
-                                <strong>
-                                    Grade {{ p.quality_grade }}
-                                </strong>
-
-                                <p class="muted">
-                                    {% if unit == 'ton' %}
-                                        ₹{{ (p.price_per_kg|float * 1000)|number }} / ton
-                                    {% else %}
-                                        ₹{{ p.price_per_kg|number }} / kg
-                                    {% endif %}
-                                </p>
-                            </div>
-
-                        </div>
-
-                    {% endfor %}
-
-                </div>
-
-            {% else %}
-
-                <p class="empty-note">
-                    No market prices available today.
-                </p>
-
-            {% endif %}
+            {% include "_prices.html" %}
 
         </div>
-
 
         <!-- My Details -->
         <div class="wide-card" id="profile">
