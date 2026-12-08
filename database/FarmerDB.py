@@ -22,6 +22,9 @@ def _km(lat1, lon1, lat2, lon2):
     lat1, lon1, lat2, lon2 = map(radians, [float(lat1), float(lon1), float(lat2), float(lon2)])
     a = sin((lat2 - lat1) / 2) ** 2 + cos(lat1) * cos(lat2) * sin((lon2 - lon1) / 2) ** 2
     return 6371 * 2 * asin(sqrt(a))
+def _area(address):
+    """'Srikakulam, Andhra Pradesh' -> 'srikakulam' (the town/district part)."""
+    return (address or "").split(",")[0].strip().lower()
 
 
 class FarmerQueries:
@@ -64,20 +67,45 @@ class FarmerQueries:
         )
     # ---------- nearby farmers ----------
     @staticmethod
-    def getNearby(farmer_id):
-        """Other farmers. Sorted by distance when both farms have coordinates."""
+    def getFarm(farmer_id):
+        return query("SELECT farm_id, latitude, longitude FROM farms WHERE farmer_id=%s", (farmer_id,), one=True)
+
+    @staticmethod
+    def setFarmLocation(farmer_id, farm_name, address, latitude, longitude):
+        """Save the farm coordinates (creates the farm row if an older account has none)."""
+        execute(
+            "INSERT INTO farms(farmer_id, farm_name, address, latitude, longitude) VALUES(%s,%s,%s,%s,%s) "
+            "ON DUPLICATE KEY UPDATE latitude=VALUES(latitude), longitude=VALUES(longitude)",
+            (farmer_id, farm_name, address, latitude, longitude))
+
+    @staticmethod
+    def getNearby(farmer_id, my_address):
+        """Other farmers -> (rows, mode).
+
+        mode 'distance': my farm has coordinates -> nearest first (a farmer whose own farm has no
+                         coordinates yet is listed last, without a distance).
+        mode 'area'    : my farm has NO coordinates yet -> farmers from my own town/district first
+                         (row['same_area']), then everyone else. Nobody sees an empty list.
+        """
         rows = query(FARMER_SELECT + " WHERE f.farmer_id != %s ORDER BY f.full_name", (farmer_id,))
-        mine = query("SELECT latitude, longitude FROM farms WHERE farmer_id=%s AND latitude IS NOT NULL LIMIT 1",
-                     (farmer_id,), one=True)
+        mine = query("SELECT latitude, longitude FROM farms WHERE farmer_id=%s "
+                     "AND latitude IS NOT NULL AND longitude IS NOT NULL", (farmer_id,), one=True)
         if mine:
             farms = {r["farmer_id"]: r for r in query(
-                "SELECT farmer_id, latitude, longitude FROM farms WHERE latitude IS NOT NULL")}
+                "SELECT farmer_id, latitude, longitude FROM farms "
+                "WHERE latitude IS NOT NULL AND longitude IS NOT NULL")}
             for r in rows:
-                f = farms.get(r["farmer_id"])
-                r["distance_km"] = (round(_km(mine["latitude"], mine["longitude"], f["latitude"], f["longitude"]), 1)
-                                    if f else None)
+                other = farms.get(r["farmer_id"])
+                r["distance_km"] = (round(_km(mine["latitude"], mine["longitude"],
+                                              other["latitude"], other["longitude"]), 1) if other else None)
             rows.sort(key=lambda r: (r["distance_km"] is None, r["distance_km"] or 0))
-        return rows
+            return rows, "distance"
+
+        area = _area(my_address)
+        for r in rows:
+            r["same_area"] = bool(area) and _area(r["address"]) == area
+        rows.sort(key=lambda r: (not r["same_area"], r["full_name"].lower()))
+        return rows, "area"
 
     @staticmethod
     def getConnections(farmer_id):
