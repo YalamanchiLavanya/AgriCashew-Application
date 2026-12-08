@@ -40,32 +40,7 @@
         <button class="btn-ghost small" type="submit">Check</button>
       </form>
 
-      {% if weather %}
-        <div class="weather-main">
-          {{ weather.temp }}°C
-          <span>{{ weather.text }}</span>
-        </div>
-
-        <div class="stat-foot">
-          {{ weather.place }} · humidity {{ weather.humidity }}%
-
-          {% if weather.wind is not none %}
-            · wind {{ weather.wind }} km/h
-          {% endif %}
-
-          {% if weather.rain is not none %}
-            · rain {{ weather.rain }} mm
-          {% endif %}
-
-          {% if weather.source == 'saved' %}
-            · from saved data
-          {% endif %}
-        </div>
-      {% else %}
-        <p class="empty-note">
-          Couldn't find weather for that place. Try just the town name.
-        </p>
-      {% endif %}
+            {% include "_weather.html" %}
     </div>
 
 
@@ -92,40 +67,7 @@
         </span>
       </div>
 
-      {% if prices %}
-        <table class="price-table">
-          <thead>
-            <tr>
-              <th>Quality</th>
-              <th>Price / {{ unit }}</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            {% for p in prices %}
-              <tr>
-                <td>
-                  <span class="grade-dot" data-grade="{{ p.quality_grade }}">
-                    {{ p.quality_grade }}
-                  </span>
-                  Grade {{ p.quality_grade }}
-                </td>
-
-                <td>
-                  {{ (p.price_per_kg if unit == 'kg' else p.price_per_ton)|inr }}
-                </td>
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-
-        <div class="stat-foot">
-          Updated {{ prices[0].price_date|fmt_date }}
-        </div>
-      {% else %}
-        <p class="empty-note">No prices published yet.</p>
-      {% endif %}
-
+            {% include "_prices.html" %}
     </div>
 
 
