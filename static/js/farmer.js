@@ -157,15 +157,14 @@
   function render() {
     $("whoName").textContent = S.me.full_name;
     $("whoSub").textContent = `${S.me.farmer_code} · ${S.me.address || ""}`;
-    if (weatherAddr !== S.me.address) {
-      weatherAddr = S.me.address;
-      weatherCard($("weatherCard"), S.me.address || "", { editable: true, onSave: (addr) => {
-        if (addr && addr !== S.me.address) {
-          weatherAddr = addr;
-          run(() => api("/farmers/me", "PUT", { full_name: S.me.full_name, address: addr, experience_years: S.me.experience_years, phone: S.me.phone }), "Farm address updated.");
-        }
-      } });
-    }
+   if (weatherAddr !== S.me.address) {
+  weatherAddr = S.me.address;
+
+  weatherCard(
+    $("weatherCard"),
+    S.me.address || ""
+  );
+}
     if (!priceDrawn) { priceDrawn = true; priceCard($("priceCard")); }
     $("ratingsCard").innerHTML = ratingsHTML();
     $("profileCard").innerHTML = profileHTML();
