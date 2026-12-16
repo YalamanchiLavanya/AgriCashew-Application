@@ -1,10 +1,12 @@
+console.log("BUYER.JS LOADED");
+console.log("weatherCard type:", typeof weatherCard);
 /* Buyer dashboard */
 (function () {
   if (!guard("BUYER")) return;
   const $ = (id) => document.getElementById(id);
 
   const S = { me: null, farmers: [], contacts: { received: [], sent: [] }, notes: {}, rate: {} };
-  let editing = false, weatherAddr = null, priceDrawn = false;
+ let editing = false, weatherInitialized = false, priceDrawn = false;
 
   async function load() {
     try {
@@ -86,7 +88,11 @@
   function render() {
     $("whoName").textContent = S.me.full_name;
     $("whoSub").textContent = `${S.me.buyer_code} · ${S.me.address || ""}`;
-    if (weatherAddr !== S.me.address) { weatherAddr = S.me.address; weatherCard($("weatherCard"), S.me.address || ""); }
+  // Initialize weather only once
+    if (!weatherInitialized) {
+      weatherInitialized = true;
+      weatherCard($("weatherCard"), S.me.address || "");
+    }
     if (!priceDrawn) { priceDrawn = true; priceCard($("priceCard")); }
     $("profileCard").innerHTML = profileHTML();
     $("farmersCard").innerHTML = farmersHTML();
