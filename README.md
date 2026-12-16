@@ -1,46 +1,136 @@
 # AgriCashew
 
-A platform connecting cashew farmers and buyers in Andhra Pradesh.
-Built the same way as the Ecommerce_Application: Flask + MySQL, forms, sessions, a `database/` package, Jinja templates.
+A web platform that connects cashew farmers and buyers in Andhra Pradesh.
 
-**Start with `GUIDE.md`** - it walks you from an empty folder to this finished project, one step at a time.
+## Features
 
-## Quick run (finished project)
+**Farmers**
+- Register, log in and manage a profile
+- Save a farm location and find nearby farmers
+- Add and delete harvest records
+- Send and respond to farmer connection requests
+- List, request, approve and delete shared equipment
+- Rate buyers
+
+**Buyers**
+- Register, log in and manage a profile
+- View farmers and rate them
+
+**Both**
+- Send and respond to contact requests
+- View cashew prices and weather
+
+## Tech stack
+
+| Layer | Technology |
+|---|---|
+| Backend | Python, Flask |
+| Database | MySQL (`mysql-connector-python`) |
+| Frontend | Jinja templates, HTML, CSS, JavaScript |
+| Security | bcrypt password hashing, sessions, form protection |
+| Weather | [Open-Meteo](https://open-meteo.com/) (no API key needed) |
+
+## Prerequisites
+
+- Python 3
+- MySQL Server 8, running
+- Git
+
+## Setup
+
+1. Clone the repository:
 ```bash
-# 1. create the empty database (once)
+git clone https://github.com/YalamanchiLavanya/AgriCashew-Application.git
+cd AgriCashew-Application
+```
+
+2. Create the database:
+```bash
 mysql -u root -p -e "CREATE DATABASE agricashew"
+```
 
-# 2. edit .env  ->  put your MySQL password in DB_PASSWORD and any long random text in SECRET_KEY
+3. Create a `.env` file in the project root:
+```env
+DB_HOST=localhost
+DB_PORT=3306
+DB_USER=root
+DB_PASSWORD=your_mysql_password
+DB_NAME=agricashew
+SECRET_KEY=a_long_random_string
+FLASK_DEBUG=0
+SESSION_COOKIE_SECURE=0
+```
 
-# 3. install + start
+4. Create a virtual environment and install the dependencies:
+```bash
 python -m venv venv
-venv\Scripts\activate            # Mac/Linux: source venv/bin/activate
+venv\Scripts\activate          # macOS/Linux: source venv/bin/activate
 pip install -r requirements.txt
-python app.py                    # creates the tables, then serves http://127.0.0.1:5000
+```
 
-# 4. (optional) demo data - in a second terminal, same folder, venv active
+5. Start the app:
+```bash
+python app.py
+```
+The tables are created on startup. Open http://127.0.0.1:5000.
+
+## Demo data (optional)
+
+With the app's tables created, run this in a second terminal with the virtual environment active:
+```bash
 python -m database.seed
 ```
-Demo logins: farmer `ravi123` / `farmer123`, buyer `abcfoods` / `buyer123`.
 
-## Structure
+| Role | Username | Password |
+|---|---|---|
+| Farmer | `ravi123` | `farmer123` |
+| Buyer | `abcfoods` | `buyer123` |
+
+Demo prices and weather records are sample data, not real market figures. Use these accounts for local testing only.
+
+## Project structure
+
 ```
-AgriCashew_Application/
+├── app.py              Routes and app entry point
+├── utils.py            Login guard, CSRF, weather, formatters
 ├── database/
-│   ├── __init__.py       exports the query classes
-│   ├── connection.py     DatabaseConnection() + query() helper
-│   ├── tables.py         createTables()
-│   ├── AuthDB.py         AuthQueries     (sign up / log in)
-│   ├── FarmerDB.py       FarmerQueries   (profile, harvest, nearby, equipment)
-│   ├── BuyerDB.py        BuyerQueries
-│   ├── utilsDB.py        MarketQueries, ContactQueries, RatingQueries
-│   └── seed.py           demo data
-├── static/css/style.css
-├── templates/            base, scene, home, role, register, login, error, farmer/, buyer/
-├── .env   .gitignore   requirements.txt
-├── app.py                routes
-├── utils.py              login guard, CSRF, weather, formatters
-├── project_structure.py  builds the empty skeleton (Step 1 of the guide)
-├── GUIDE.md
-└── README.md
+│   ├── connection.py   MySQL connection and query helpers
+│   ├── tables.py       Schema and upgrades
+│   ├── AuthDB.py       Sign up and log in
+│   ├── FarmerDB.py     Farmer queries
+│   ├── BuyerDB.py      Buyer queries
+│   ├── utilsDB.py      Market, contact and rating queries
+│   └── seed.py         Demo data
+├── templates/          Jinja pages
+├── static/
+│   ├── css/            Stylesheets
+│   ├── js/             Client scripts
+│   └── images/         Background images
+├── requirements.txt
+└── GUIDE.md            Step-by-step build guide
 ```
+
+## Database tables
+
+`users`, `farmers`, `buyers`, `farms`, `harvests`, `cashew_prices`, `weather`, `buyer_ratings`, `farmer_ratings`, `farmer_connections`, `equipment`, `equipment_requests`, `contact_requests`
+
+## Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| `Access denied for user` | Check `DB_USER` and `DB_PASSWORD` in `.env` |
+| `Unknown database` | Run step 2 |
+| Cannot connect to MySQL | Start the MySQL service |
+| `ModuleNotFoundError` | Activate the virtual environment and reinstall |
+| Cannot log in locally | Set `SESSION_COOKIE_SECURE=0` |
+| Old styles showing | Press Ctrl+F5 |
+
+## Security notes
+
+- Never commit `.env`.
+- Keep `FLASK_DEBUG=0` outside local development.
+- Set `SESSION_COOKIE_SECURE=1` when hosting over HTTPS.
+
+## Author
+
+Yalamanchi Lavanya
