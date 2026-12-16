@@ -1,6 +1,10 @@
 {% extends "base.html" %}
+
 {% block title %}Buyer dashboard - AgriCashew{% endblock %}
-{% block body %}
+
+{% block body_class %}buyer-page{% endblock %}
+
+{% block content %}
 <div class="dash buyer-dashboard">
   <header class="dash-header">
     <a class="brand" href="/">🌱 AgriCashew</a>
@@ -15,8 +19,8 @@
     <div class="stat-card" id="weatherCard"></div>
     <div class="stat-card" id="priceCard"></div>
     <div class="stat-card" id="profileCard"></div>
-    <div class="wide-card span-full" id="farmersCard"></div>
     <div class="wide-card span-full" id="inboxCard"></div>
+    <div class="wide-card span-full" id="farmersCard"></div>
   </div>
 </div>
 {% endblock %}
