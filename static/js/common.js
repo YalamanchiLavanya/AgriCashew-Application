@@ -1,3 +1,4 @@
+console.log("COMMON.JS LOADED");
 /* Shared helpers: API calls, session, toast, weather, prices, small HTML builders */
 const TOKEN_KEY = "agricashew_token";
 const ROLE_KEY = "agricashew_role";
@@ -73,54 +74,254 @@ const WMO = {
   80: "Rain showers", 81: "Rain showers", 82: "Violent showers", 95: "Thunderstorm", 96: "Thunderstorm", 99: "Thunderstorm",
 };
 
+
 async function fetchLiveWeather(address) {
-  const place = address.split(",")[0].trim();
-  const geo = await (await fetch(
-    `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(place)}&count=1&language=en&format=json`)).json();
-  if (!geo.results || !geo.results.length) throw new Error("place not found");
-  const { latitude, longitude, name, admin1 } = geo.results[0];
-  const w = await (await fetch(
+  const query = address.trim();
+
+  if (!query) {
+    throw new Error("Please enter a location.");
+  }
+
+  const geoResponse = await fetch(
+    `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=5&language=en&format=json`
+  );
+
+  if (!geoResponse.ok) {
+    throw new Error("Unable to search location.");
+  }
+
+  const geo = await geoResponse.json();
+
+  if (!geo.results || !geo.results.length) {
+    throw new Error("Location not found.");
+  }
+
+  // Select the best matching location
+  const location = geo.results.find(
+    (item) => item.name.toLowerCase() === query.toLowerCase()
+  ) || geo.results[0];
+
+  const {
+    latitude,
+    longitude,
+    name,
+    admin1,
+    country
+  } = location;
+
+  const weatherResponse = await fetch(
     `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}` +
-    `&current=temperature_2m,relative_humidity_2m,wind_speed_10m,precipitation,weather_code&timezone=auto`)).json();
-  const c = w.current;
-  return { place: [name, admin1].filter(Boolean).join(", "), temp: c.temperature_2m, humidity: c.relative_humidity_2m,
-           wind: c.wind_speed_10m, rain: c.precipitation, text: WMO[c.weather_code] || "Current conditions", source: "live" };
+    `&current=temperature_2m,relative_humidity_2m,wind_speed_10m,precipitation,weather_code` +
+    `&timezone=auto`
+  );
+
+  if (!weatherResponse.ok) {
+    throw new Error("Unable to fetch weather.");
+  }
+
+  const weather = await weatherResponse.json();
+  const c = weather.current;
+
+  return {
+    place: [name, admin1, country].filter(Boolean).join(", "),
+    temp: c.temperature_2m,
+    humidity: c.relative_humidity_2m,
+    wind: c.wind_speed_10m,
+    rain: c.precipitation,
+    text: WMO[c.weather_code] || "Current conditions",
+    source: "live",
+    time: c.time
+  };
 }
+
+/* Get weather using the browser's current location */
+async function fetchNearbyWeather() {
+
+  if (!navigator.geolocation) {
+    throw new Error("Location access is not supported.");
+  }
+
+  const position = await new Promise((resolve, reject) => {
+    navigator.geolocation.getCurrentPosition(
+      resolve,
+      reject,
+      {
+        enableHighAccuracy: false,
+        timeout: 10000,
+        maximumAge: 300000
+      }
+    );
+  });
+
+  const latitude = position.coords.latitude;
+  const longitude = position.coords.longitude;
+
+  const response = await fetch(
+    `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}` +
+    `&current=temperature_2m,relative_humidity_2m,wind_speed_10m,precipitation,weather_code` +
+    `&timezone=auto`
+  );
+
+  if (!response.ok) {
+    throw new Error("Unable to fetch nearby weather.");
+  }
+
+  const data = await response.json();
+  const c = data.current;
+
+  return {
+    place: "Your nearby location",
+    temp: c.temperature_2m,
+    humidity: c.relative_humidity_2m,
+    wind: c.wind_speed_10m,
+    rain: c.precipitation,
+    text: WMO[c.weather_code] || "Current conditions",
+    source: "live"
+  };
+}
+
 
 /* Fills `box` with the weather card. editable=true shows an address box; onSave(addr) is called when the address is checked. */
-function weatherCard(box, address, { editable = false, onSave } = {}) {
+
+
+function weatherCard(box, address) {
   box.innerHTML = `
     <div class="stat-head">🌤️ Today's weather</div>
-    ${editable ? `<form class="weather-form"><input id="wAddr" value="${esc(address)}" placeholder="Farm address, e.g. Srikakulam" aria-label="Farm address"><button class="btn-ghost small" type="submit">Check</button></form>` : ""}
-    <div class="w-body"><p class="empty-note">Loading weather...</p></div>`;
-  const body = box.querySelector(".w-body");
 
-  async function show(addr) {
-    const place = (addr || "").split(",")[0].trim();
-    if (!place) { body.innerHTML = `<p class="empty-note">Add your address to see local weather.</p>`; return; }
-    body.innerHTML = `<p class="empty-note">Loading weather...</p>`;
-    let d = null;
-    try { d = await fetchLiveWeather(addr); }
-    catch {
-      try {
-        const row = await api("/weather?location=" + encodeURIComponent(place));
-        if (row && row.temperature_c != null)
-          d = { place, temp: row.temperature_c, humidity: row.humidity_percent, wind: null, rain: row.rainfall_mm, text: row.condition_text, source: "saved" };
-      } catch { /* fall through */ }
-    }
-    if (!d) { body.innerHTML = `<p class="empty-note">Couldn't find weather for that place. Try just the town name.</p>`; return; }
-    body.innerHTML = `<div class="weather-main">${esc(d.temp)}°C <span>${esc(d.text)}</span></div>
-      <div class="stat-foot">${esc(d.place)} · humidity ${esc(d.humidity ?? "-")}%${d.wind != null ? ` · wind ${esc(d.wind)} km/h` : ""}${d.rain != null ? ` · rain ${esc(d.rain)} mm` : ""}${d.source === "saved" ? " · from saved data" : ""}</div>`;
-  }
+    <form class="weather-form">
+      <input
+        type="text"
+        class="weather-search"
+        placeholder="Search city, village or location..."
+        value="${esc(address || "")}"
+        aria-label="Search weather location"
+        required
+      >
+      <button type="submit" class="btn-primary small">Search</button>
+    </form>
+
+    <div class="w-body">
+      <p class="empty-note">Checking your nearby weather...</p>
+    </div>
+  `;
+
+  const body = box.querySelector(".w-body");
   const form = box.querySelector(".weather-form");
-  if (form) form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const addr = box.querySelector("#wAddr").value.trim();
-    show(addr);
-    if (onSave) onSave(addr);
+  const input = box.querySelector(".weather-search");
+  const button = form.querySelector("button");
+
+  let requestId = 0;
+
+  function displayWeather(data) {
+    body.innerHTML = `
+      <div class="weather-main">
+        ${esc(data.temp)}°C
+        <span>${esc(data.text)}</span>
+      </div>
+      <div class="stat-foot">
+        📍 ${esc(data.place)}
+        <br>💧 Humidity: ${esc(data.humidity)}%
+        <br>💨 Wind: ${esc(data.wind)} km/h
+        <br>🌧️ Rainfall: ${esc(data.rain)} mm
+      </div>
+    `;
+  }
+
+  async function loadWeather(fetchFunction) {
+    const currentId = ++requestId;
+
+    button.disabled = true;
+    button.textContent = "Loading...";
+    body.innerHTML = `<p class="empty-note">Loading weather...</p>`;
+
+    try {
+      const data = await fetchFunction();
+
+      if (currentId !== requestId) return;
+
+      displayWeather(data);
+    } catch (error) {
+      if (currentId !== requestId) return;
+
+      body.innerHTML = `
+        <p class="empty-note">
+          ${esc(error.message || "Weather unavailable.")}
+        </p>
+      `;
+    } finally {
+      if (currentId === requestId) {
+        button.disabled = false;
+        button.textContent = "Search";
+      }
+    }
+  }
+
+  // Search weather for another location
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+
+    const location = input.value.trim();
+
+    if (!location) {
+      toast("Please enter a location.");
+      return;
+    }
+
+    loadWeather(() => fetchLiveWeather(location));
   });
-  show(address);
+
+  // Automatically get nearby weather.
+  // If location access fails, use the saved address.
+
+
+  async function loadInitialWeather() {
+    const currentId = ++requestId;
+
+    button.disabled = true;
+    button.textContent = "Loading...";
+    body.innerHTML = `<p class="empty-note">Finding your nearby weather...</p>`;
+
+    try {
+      const data = await fetchNearbyWeather();
+
+      if (currentId !== requestId) return;
+      displayWeather(data);
+    } catch (error) {
+      if (currentId !== requestId) return;
+
+      if (address && address.trim()) {
+        try {
+          body.innerHTML = `<p class="empty-note">Loading saved address weather...</p>`;
+          const data = await fetchLiveWeather(address.trim());
+
+          if (currentId !== requestId) return;
+          displayWeather(data);
+        } catch (fallbackError) {
+          if (currentId !== requestId) return;
+          body.innerHTML = `
+            <p class="empty-note">
+              Nearby weather unavailable. Please search for a location.
+            </p>
+          `;
+        }
+      } else {
+        body.innerHTML = `
+          <p class="empty-note">
+            Allow location access or search for a city or village.
+          </p>
+        `;
+      }
+    } finally {
+      if (currentId === requestId) {
+        button.disabled = false;
+        button.textContent = "Search";
+      }
+    }
+  }
+
+  loadInitialWeather();
 }
+
 
 /* ---------- today's price card (per kg / per ton) ---------- */
 async function priceCard(box) {
