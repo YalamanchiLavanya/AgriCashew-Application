@@ -1,8 +1,10 @@
 import os
+from contextlib import contextmanager
+
 import mysql.connector
 from dotenv import load_dotenv
 
-load_dotenv()   # reads the .env file, so scripts like seed.py work without app.py
+load_dotenv()   # reads .env, so scripts like seed.py work without app.py
 
 
 def DatabaseConnection():
@@ -17,10 +19,11 @@ def DatabaseConnection():
 
 
 def query(sql, params=(), one=False, commit=False):
-    """Run one SQL statement - every query class below uses this.
+    """Run one statement.
 
-    SELECT                 -> list of dict rows  (or ONE dict / None when one=True)
-    INSERT/UPDATE/DELETE   -> pass commit=True, returns the new row id
+    SELECT                -> list of dict rows  (or ONE dict / None when one=True)
+    INSERT (commit=True)  -> the new row id
+    For UPDATE / DELETE use execute() instead - it tells you whether anything changed.
     Always use %s placeholders for values - never build SQL with f-strings
     (that is what stops SQL injection).
     """
@@ -35,6 +38,47 @@ def query(sql, params=(), one=False, commit=False):
         if one:
             return rows[0] if rows else None
         return rows
+    finally:
+        cursor.close()
+        connection.close()
+
+
+def execute(sql, params=()):
+    """Run an UPDATE / DELETE / INSERT and return the number of rows it changed.
+
+    0 means nothing happened (wrong id, not allowed, already done...), so the
+    route can tell the user the truth instead of always saying "Success".
+    """
+    connection = DatabaseConnection()
+    cursor = connection.cursor()
+    try:
+        cursor.execute(sql, params)
+        connection.commit()
+        return cursor.rowcount
+    finally:
+        cursor.close()
+        connection.close()
+
+
+@contextmanager
+def transaction():
+    """All-or-nothing group of statements:
+
+        with transaction() as cur:
+            cur.execute(...)
+            cur.execute(...)
+
+    Leaving the block normally commits; an exception rolls EVERYTHING back.
+    Use  SELECT ... FOR UPDATE  inside it to lock rows other users might change.
+    """
+    connection = DatabaseConnection()
+    cursor = connection.cursor(dictionary=True, buffered=True)
+    try:
+        yield cursor
+        connection.commit()
+    except Exception:
+        connection.rollback()
+        raise
     finally:
         cursor.close()
         connection.close()
