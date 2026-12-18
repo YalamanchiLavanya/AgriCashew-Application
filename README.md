@@ -1,136 +1,194 @@
-# AgriCashew
+## 🌱 About the Project
 
-A web platform that connects cashew farmers and buyers in Andhra Pradesh.
+AgriCashew is a web-based agricultural platform designed to bring cashew farmers and buyers in Andhra Pradesh onto a single digital platform. It helps farmers manage their agricultural activities, connect with nearby farmers, share equipment, and communicate with buyers.
 
-## Features
+The platform aims to simplify farmer-buyer interactions, improve access to market information, and encourage collaboration within the cashew farming community.
 
-**Farmers**
-- Register, log in and manage a profile
-- Save a farm location and find nearby farmers
-- Add and delete harvest records
-- Send and respond to farmer connection requests
-- List, request, approve and delete shared equipment
-- Rate buyers
+## 🎯 Project Objectives
 
-**Buyers**
-- Register, log in and manage a profile
-- View farmers and rate them
+- Connect cashew farmers directly with buyers.
+- Help farmers maintain digital records of their farms and harvests.
+- Encourage collaboration through farmer connections and equipment sharing.
+- Provide access to cashew market prices and weather information.
+- Improve communication between farmers and buyers.
+- Build a simple and accessible digital platform for the agricultural community.
 
-**Both**
-- Send and respond to contact requests
-- View cashew prices and weather
+## 👥 User Roles
 
-## Tech stack
+### 1. Farmer
 
-| Layer | Technology |
+Farmers can:
+- Create an account and securely log in.
+- Manage personal and farm information.
+- Add and manage harvest records.
+- Find nearby farmers using saved farm locations.
+- Send and receive farmer connection requests.
+- Share agricultural equipment with other farmers.
+- Approve or delete equipment requests.
+- View and respond to contact requests.
+- Rate buyers.
+- Check cashew prices and weather information.
+
+### 2. Buyer
+
+Buyers can:
+- Register and log in securely.
+- Manage buyer profile information.
+- Browse registered farmers.
+- View farmer information.
+- Send contact requests to farmers.
+- Rate farmers.
+- Check cashew prices and weather information.
+
+## 🔄 Application Workflow
+
+1. Users register as either a Farmer or Buyer.
+2. Registered users log in to their respective dashboards.
+3. Farmers manage their farm details and harvest records.
+4. Buyers browse available farmer profiles.
+5. Farmers and buyers communicate through contact requests.
+6. Farmers connect with other farmers and share equipment.
+7. Users access market price and weather information.
+
+## 🖥️ Application Modules
+
+| Module | Description |
 |---|---|
-| Backend | Python, Flask |
-| Database | MySQL (`mysql-connector-python`) |
-| Frontend | Jinja templates, HTML, CSS, JavaScript |
-| Security | bcrypt password hashing, sessions, form protection |
-| Weather | [Open-Meteo](https://open-meteo.com/) (no API key needed) |
+| Authentication | Registration, login and session management |
+| Farmer Management | Farmer profile and farm information |
+| Buyer Management | Buyer profile management |
+| Harvest Management | Add and delete harvest records |
+| Farmer Connections | Send and respond to connection requests |
+| Equipment Sharing | List, request, approve and manage equipment |
+| Contact Management | Send and respond to contact requests |
+| Rating System | Submit and manage user ratings |
+| Market Information | View cashew price information |
+| Weather Information | Retrieve weather information |
 
-## Prerequisites
+## 🔐 Security Implementation
 
-- Python 3
-- MySQL Server 8, running
-- Git
+AgriCashew includes several security measures:
 
-## Setup
+- Password hashing using bcrypt.
+- Session-based user authentication.
+- Role-based access for Farmer and Buyer accounts.
+- CSRF protection for form submissions.
+- Environment variables for database credentials and secret keys.
+- Configuration options for secure session cookies.
 
-1. Clone the repository:
-```bash
-git clone https://github.com/YalamanchiLavanya/AgriCashew-Application.git
-cd AgriCashew-Application
+## 🌦️ External API Integration
+
+### Open-Meteo Weather API
+
+The application integrates with Open-Meteo to retrieve weather information.
+
+Features include:
+- Location-based weather information.
+- Weather forecast data.
+- Weather information to help farmers understand local conditions.
+
+Website: https://open-meteo.com/
+
+## 🗄️ Database Design
+
+AgriCashew uses MySQL to store user information, agricultural records, connections, equipment requests, ratings and market information.
+
+The database contains the following main tables:
+
+- `users`
+- `farmers`
+- `buyers`
+- `farms`
+- `harvests`
+- `cashew_prices`
+- `weather`
+- `buyer_ratings`
+- `farmer_ratings`
+- `farmer_connections`
+- `equipment`
+- `equipment_requests`
+- `contact_requests`
+
+## 📸 Screenshots
+
+Add screenshots of your actual application in the following folders:
+
+```text
+screenshots/
+├── home.png
+├── farmer-registration.png
+├── buyer-registration.png
+├── farmer-login.png
+├── buyer-login.png
+├── farmer-dashboard.png
+└── buyer-dashboard.png
 ```
 
-2. Create the database:
-```bash
-mysql -u root -p -e "CREATE DATABASE agricashew"
-```
+Display them in the README using:
 
-3. Create a `.env` file in the project root:
-```env
-DB_HOST=localhost
-DB_PORT=3306
-DB_USER=root
-DB_PASSWORD=your_mysql_password
-DB_NAME=agricashew
-SECRET_KEY=a_long_random_string
-FLASK_DEBUG=0
-SESSION_COOKIE_SECURE=0
-```
+### Home Page
+![AgriCashew Home Page](screenshots/home.png)
 
-4. Create a virtual environment and install the dependencies:
-```bash
-python -m venv venv
-venv\Scripts\activate          # macOS/Linux: source venv/bin/activate
-pip install -r requirements.txt
-```
+### Farmer Dashboard
+![Farmer Dashboard](screenshots/farmer-dashboard.png)
 
-5. Start the app:
-```bash
-python app.py
-```
-The tables are created on startup. Open http://127.0.0.1:5000.
+### Buyer Dashboard
+![Buyer Dashboard](screenshots/buyer-dashboard.png)
 
-## Demo data (optional)
+### Login Page
+![Login Page](screenshots/farmer-login.png)
 
-With the app's tables created, run this in a second terminal with the virtual environment active:
-```bash
-python -m database.seed
-```
+Replace these image paths with your actual screenshot files.
 
-| Role | Username | Password |
-|---|---|---|
-| Farmer | `ravi123` | `farmer123` |
-| Buyer | `abcfoods` | `buyer123` |
+## 🚀 Future Enhancements
 
-Demo prices and weather records are sample data, not real market figures. Use these accounts for local testing only.
+The following features can be considered for future development:
 
-## Project structure
+- Online buying and selling of cashew products.
+- Online payment integration.
+- Real-time notifications for requests and updates.
+- Advanced farmer and buyer search filters.
+- Interactive maps for nearby farmer discovery.
+- Multilingual support, including Telugu and English.
+- Mobile-friendly application improvements.
+- Advanced market price analysis and historical price charts.
 
-```
-├── app.py              Routes and app entry point
-├── utils.py            Login guard, CSRF, weather, formatters
-├── database/
-│   ├── connection.py   MySQL connection and query helpers
-│   ├── tables.py       Schema and upgrades
-│   ├── AuthDB.py       Sign up and log in
-│   ├── FarmerDB.py     Farmer queries
-│   ├── BuyerDB.py      Buyer queries
-│   ├── utilsDB.py      Market, contact and rating queries
-│   └── seed.py         Demo data
-├── templates/          Jinja pages
-├── static/
-│   ├── css/            Stylesheets
-│   ├── js/             Client scripts
-│   └── images/         Background images
-├── requirements.txt
-└── GUIDE.md            Step-by-step build guide
-```
+## 🧪 Testing
 
-## Database tables
+The application can be tested using the following scenarios:
 
-`users`, `farmers`, `buyers`, `farms`, `harvests`, `cashew_prices`, `weather`, `buyer_ratings`, `farmer_ratings`, `farmer_connections`, `equipment`, `equipment_requests`, `contact_requests`
+- Farmer and buyer registration.
+- Login with valid and invalid credentials.
+- Profile creation and updates.
+- Harvest record management.
+- Farmer connection requests.
+- Equipment sharing and approval.
+- Contact request management.
+- Rating submission.
+- Weather and market information display.
+- Session logout and access protection.
 
-## Troubleshooting
+## 📚 Learning Outcomes
 
-| Problem | Fix |
-|---|---|
-| `Access denied for user` | Check `DB_USER` and `DB_PASSWORD` in `.env` |
-| `Unknown database` | Run step 2 |
-| Cannot connect to MySQL | Start the MySQL service |
-| `ModuleNotFoundError` | Activate the virtual environment and reinstall |
-| Cannot log in locally | Set `SESSION_COOKIE_SECURE=0` |
-| Old styles showing | Press Ctrl+F5 |
+Through this project, the following technical skills were applied:
 
-## Security notes
+- Python programming and Flask application development.
+- MySQL database design and CRUD operations.
+- Frontend development using HTML, CSS and JavaScript.
+- Dynamic web pages using Jinja templates.
+- User authentication and session management.
+- API integration using Open-Meteo.
+- Backend and frontend integration.
+- Git and GitHub version control.
 
-- Never commit `.env`.
-- Keep `FLASK_DEBUG=0` outside local development.
-- Set `SESSION_COOKIE_SECURE=1` when hosting over HTTPS.
+## 👩‍💻 Developed By
 
-## Author
+**Yalamanchi Lavanya**
 
-Yalamanchi Lavanya
+GitHub: https://github.com/YalamanchiLavanya
+
+Project: [AgriCashew Application](https://github.com/YalamanchiLavanya/AgriCashew-Application)
+
+---
+
+**AgriCashew – Connecting Cashew Farmers and Buyers Through Technology 🌱**
