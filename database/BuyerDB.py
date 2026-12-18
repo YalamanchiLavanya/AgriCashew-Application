@@ -1,4 +1,6 @@
-from database.connection import query
+from mysql.connector import IntegrityError
+
+from database.connection import query, transaction
 
 BUYER_SELECT = """
 SELECT b.buyer_id, b.user_id, b.buyer_code, b.full_name, b.address, b.experience_years, u.phone,
@@ -20,9 +22,17 @@ class BuyerQueries:
 
     @staticmethod
     def updateProfile(user_id, full_name, address, experience_years, phone):
-        query("UPDATE buyers SET full_name=%s, address=%s, experience_years=%s WHERE user_id=%s",
-              (full_name, address, experience_years, user_id), commit=True)
-        query("UPDATE users SET phone=%s WHERE user_id=%s", (phone, user_id), commit=True)
+        try:
+            with transaction() as cur:
+                cur.execute("SELECT buyer_id FROM buyers WHERE user_id=%s FOR UPDATE", (user_id,))
+                if not cur.fetchone():
+                    return "not_found"
+                cur.execute("UPDATE buyers SET full_name=%s, address=%s, experience_years=%s WHERE user_id=%s",
+                            (full_name, address, experience_years, user_id))
+                cur.execute("UPDATE users SET phone=%s WHERE user_id=%s", (phone, user_id))
+                return "saved"
+        except IntegrityError:
+            return "phone_taken"
 
     @staticmethod
     def listAll():
