@@ -1,4 +1,5 @@
 import json
+import re
 import secrets
 import time
 from functools import wraps
@@ -122,6 +123,50 @@ def parse_coordinates(lat_raw, lon_raw):
         raise ValueError("That is outside India. Latitude should be about 8-37 and longitude about 68-97 "
                          "(did you swap them?).")
     return lat.quantize(Decimal("0.0000001")), lon.quantize(Decimal("0.0000001"))
+
+MAX_HARVEST_KG = Decimal("1000000")
+_QUANTITY_RE = re.compile(r"[0-9]+(\.[0-9]{1,2})?")
+
+
+def parse_quantity(raw):
+    """Returns a Decimal, or raises ValueError(message) to show the farmer."""
+    text = (raw or "").strip()
+
+    if not text:
+        raise ValueError("Enter the harvest quantity in kg.")
+
+    if not _QUANTITY_RE.fullmatch(text):
+        if re.fullmatch(r"-?[0-9]*\.?[0-9]+", text) and "." in text and len(text.split(".")[1]) > 2:
+            raise ValueError("Quantity can have at most 2 decimal places, like 125.50.")
+        raise ValueError("Quantity must be a number like 200 or 125.5 (digits only, no letters or commas).")
+
+    qty = Decimal(text)
+
+    if qty <= 0:
+        raise ValueError("Quantity must be greater than 0.")
+
+    if qty > MAX_HARVEST_KG:
+        raise ValueError("Quantity is too large. Enter at most 1,000,000 kg.")
+
+    return qty
+
+
+def profile_error(name, phone, address, experience):
+    """Same checks for registration and both profile forms. Returns a message or None."""
+    if not name or len(name) > 100:
+        return "Enter a name up to 100 characters."
+
+    if not re.fullmatch(r"[0-9]{10}", phone):
+        return "Enter a valid 10-digit mobile number."
+
+    if not address or len(address) > 255:
+        return "Enter your address (up to 255 characters)."
+
+    if not (experience.isascii() and experience.isdigit()) or int(experience) > 80:
+        return "Experience must be a number of years (0-80)."
+
+    return None
+
 # ------------------------------------------------------------------
 #  Small formatters used by the templates
 # ------------------------------------------------------------------
