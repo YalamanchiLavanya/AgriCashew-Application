@@ -18,8 +18,9 @@ from database import (
     MarketQueries, RatingQueries, createTables
 )
 from utils import (
-    csrf_ok, csrf_token, fmt_date, get_weather,
-    inr, login_required, number
+    csrf_ok, csrf_token, fmt_date, geocode, get_weather,
+    inr, login_required, number, parse_coordinates,
+    parse_quantity, profile_error
 )
 
 load_dotenv(Path(__file__).with_name(".env"))
@@ -30,8 +31,16 @@ app.secret_key = os.getenv("SECRET_KEY")
 if not app.secret_key:
     raise RuntimeError("Set SECRET_KEY in .env before starting the app.")
 
+def env_flag(name, default=False):
+    value = os.getenv(name)
+    if value is None or not value.strip():
+        return default
+    return value.strip().lower() in ("1", "true", "yes", "on")
+
+
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SECURE"] = env_flag("SESSION_COOKIE_SECURE")
 app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(hours=12)
 
 ROLES = ("farmer", "buyer")
@@ -111,20 +120,9 @@ def register(role):
             form=form
         ), 400
 
-    if not form["name"] or len(form["name"]) > 100:
-        return fail("Enter a name up to 100 characters.")
-
-    if not re.fullmatch(r"[0-9]{10}", form["phone"]):
-        return fail("Enter a valid 10-digit mobile number.")
-
-    if not form["address"] or len(form["address"]) > 255:
-        return fail("Enter your address (up to 255 characters).")
-
-    if (
-        not form["experience"].isdigit()
-        or int(form["experience"]) > 80
-    ):
-        return fail("Experience must be a number of years (0-80).")
+    problem = profile_error(form["name"], form["phone"], form["address"], form["experience"])
+    if problem:
+        return fail(problem)
 
     if not re.fullmatch(
         r"[A-Za-z0-9_.@-]{4,50}",
@@ -327,15 +325,19 @@ RATING_MESSAGES = {
     "updated": ("Your review was updated.", "success"),
     "not_allowed": ("You can review someone only after they have accepted a contact request with you.", "danger"),
 }
+
+
 # ======================================================================
 # FARMER
 # ======================================================================
 
-@app.get("/farmer/dashboard")
-@login_required("FARMER")
-def farmer_dashboard():
+def _farmer_dashboard_context():
 
     me = FarmerQueries.getProfile(session["id"])
+
+    if not me:
+        abort(404)
+
     fid = me["farmer_id"]
 
     place = (
@@ -359,50 +361,34 @@ def farmer_dashboard():
             "incoming": c["connected_farmer_id"] == fid
         }
 
-    
-
-
     equipment = FarmerQueries.getEquipment()
-    nearby, nearby_mode = FarmerQueries.getNearby(fid, me["address"])
+
+    nearby, nearby_mode = FarmerQueries.getNearby(
+        fid,
+        me["address"]
+    )
+
+    return {
+        "me": me,
+        "weather": get_weather(place),
+        "unit": "ton" if request.args.get("unit") == "ton" else "kg",
+        "prices": MarketQueries.latestPrices(),
+        "connections": connections,
+        "equipment": equipment,
+        "nearby": nearby,
+        "nearby_mode": nearby_mode,
+        "inbox": ContactQueries.inbox(session["id"]),
+        "editing": request.args.get("edit") == "1",
+    }
+
+
+@app.get("/farmer/dashboard")
+@login_required("FARMER")
+def farmer_dashboard():
+
     return render_template(
         "farmer/dashboard.html",
-        me=me,
-        place=place,
-        weather=get_weather(place),
-        unit=(
-            "ton"
-            if request.args.get("unit") == "ton"
-            else "kg"
-        ),
-        prices=MarketQueries.latestPrices(),
-        ratings=RatingQueries.ofFarmer(fid),
-        harvests=FarmerQueries.getHarvests(fid),
-        today=date.today().isoformat(),
-        editing=request.args.get("edit") == "1",
-        buyers=BuyerQueries.listAll(),
-        contact_state=ContactQueries.stateWith(session["id"]),
-        my_ratings=RatingQueries.givenByFarmer(fid),
-        inbox=ContactQueries.inbox(session["id"]),
-        nearby=nearby,
-        nearby_mode=nearby_mode,
-        farm=FarmerQueries.getFarm(fid),
-        connections=connections,
-        others_equipment=[
-            e for e in equipment
-            if e["farmer_id"] != fid
-        ],
-        my_equipment=[
-            e for e in equipment
-            if e["farmer_id"] == fid
-        ],
-        my_requests={
-            r["equipment_id"]: r
-            for r in FarmerQueries.getMyEquipmentRequests(fid)
-        },
-        incoming_requests=(
-            FarmerQueries.getIncomingEquipmentRequests(fid)
-        ),
-        rate_buyer_id=request.args.get("rate", type=int)
+        **_farmer_dashboard_context()
     )
 
 
@@ -438,110 +424,95 @@ def farmer_farm_location():
     flash(f"Farm location saved{' (matched ' + label + ')' if label else ''}. "
           "Nearby farmers are now sorted by distance.", "success")
     return redirect(back)
-@app.post("/farmer/profile")
-@login_required("FARMER")
-def farmer_profile():
 
+def _save_profile(queries, dashboard):
     name = request.form.get("full_name", "").strip()
     phone = request.form.get("phone", "").strip()
     address = request.form.get("address", "").strip()
     exp = request.form.get("experience_years", "").strip()
 
-    if (
-        not name
-        or len(name) > 100
-        or not re.fullmatch(r"[0-9]{10}", phone)
-        or not address
-        or not exp.isdigit()
-        or int(exp) > 80
-    ):
-        flash(
-            "Please check your details "
-            "(10-digit phone, experience in years).",
-            "danger"
-        )
-        return redirect(url_for("farmer_dashboard", edit=1))
+    back = redirect(url_for(dashboard, edit=1, _anchor="profile"))
+
+    problem = profile_error(name, phone, address, exp)
+    if problem:
+        flash(problem, "danger")
+        return back
 
     if AuthQueries.phoneTaken(phone, session["id"]):
-        flash(
-            "That phone number belongs to another account.",
-            "danger"
-        )
-        return redirect(url_for("farmer_dashboard", edit=1))
+        flash("That phone number belongs to another account.", "danger")
+        return back
 
-    FarmerQueries.updateProfile(
-        session["id"],
-        name,
-        address,
-        int(exp),
-        phone
-    )
+    result = queries.updateProfile(session["id"], name, address, int(exp), phone)
 
-    flash("Details updated.", "success")
-    return redirect(url_for("farmer_dashboard"))
+    if result == "saved":
+        flash("Details updated.", "success")
+        return redirect(url_for(dashboard, _anchor="profile"))
+
+    if result == "phone_taken":
+        flash("That phone number belongs to another account. Nothing was changed.", "danger")
+    else:
+        flash("Your profile could not be found. Nothing was changed.", "danger")
+    return back
+
+@app.post("/farmer/profile")
+@login_required("FARMER")
+
+def farmer_profile():
+    return _save_profile(FarmerQueries, "farmer_dashboard")
 
 
 @app.post("/farmer/harvest")
 @login_required("FARMER")
 def farmer_add_harvest():
+    form = {
+        "harvest_date": request.form.get("harvest_date", "").strip(),
+        "quantity_kg": request.form.get("quantity_kg", "").strip(),
+        "quality_grade": request.form.get("quality_grade", "").strip(),
+        "notes": request.form.get("notes", "").strip()[:255],
+    }
+    errors = {}
 
+    qty = None
     try:
-        qty = float(request.form.get("quantity_kg", ""))
-        day = date.fromisoformat(
-            request.form.get("harvest_date", "")
-        )
+        qty = parse_quantity(form["quantity_kg"])
+    except ValueError as err:
+        errors["quantity_kg"] = str(err)
 
+    day = None
+    try:
+        day = date.fromisoformat(form["harvest_date"])
     except ValueError:
-        flash("Enter a valid date and quantity.", "danger")
-        return redirect(
-            url_for("farmer_dashboard", _anchor="harvest")
-        )
+        errors["harvest_date"] = "Pick a valid harvest date."
+    else:
+        if day > date.today():
+            errors["harvest_date"] = "The harvest date can't be in the future."
 
-    grade = request.form.get("quality_grade")
+    if form["quality_grade"] not in ("A", "B", "C"):
+        errors["quality_grade"] = "Choose grade A, B or C."
 
-    if (
-        qty <= 0
-        or qty > 1_000_000
-        or grade not in ("A", "B", "C")
-        or day > date.today()
-    ):
-        flash(
-            "Quantity must be above 0, grade A/B/C, "
-            "and the date can't be in the future.",
-            "danger"
-        )
-        return redirect(
-            url_for("farmer_dashboard", _anchor="harvest")
-        )
+    if errors:
+        return render_template(
+            "farmer/dashboard.html",
+            harvest_form=form,
+            harvest_errors=errors,
+            **_farmer_dashboard_context()
+        ), 400
 
-    FarmerQueries.addHarvest(
-        _my_farmer_id(),
-        day.isoformat(),
-        qty,
-        grade,
-        request.form.get("notes", "").strip()[:255]
-    )
-
+    FarmerQueries.addHarvest(_my_farmer_id(), day.isoformat(), qty,
+                             form["quality_grade"], form["notes"])
     flash("Harvest saved.", "success")
-
-    return redirect(
-        url_for("farmer_dashboard", _anchor="harvest")
-    )
+    return redirect(url_for("farmer_dashboard", _anchor="harvest"))
 
 
 @app.post("/farmer/harvest/<int:harvest_id>/delete")
 @login_required("FARMER")
 def farmer_delete_harvest(harvest_id):
-
-    fid = _my_farmer_id()
-
-    FarmerQueries.deleteHarvest(harvest_id, fid)
-
-    flash("Harvest record deleted.", "success")
-
-    return redirect(
-        url_for("farmer_dashboard", _anchor="harvest")
-    )
+    if FarmerQueries.deleteHarvest(harvest_id, _my_farmer_id()):
+        flash("Harvest record deleted.", "success")
+    else:
+        flash("Nothing was deleted. That harvest record doesn't exist, "
+              "isn't yours, or was already removed.", "danger")
+    return redirect(url_for("farmer_dashboard", _anchor="harvest"))
 
 
 @app.post("/farmer/connect/<int:other_id>")
@@ -572,23 +543,14 @@ def farmer_respond_connection(connection_id):
 
     status = request.form.get("status")
 
-    if status not in ("ACCEPTED", "REJECTED"):
-        abort(400)
-
-    FarmerQueries.respondConnection(
-        connection_id,
-        _my_farmer_id(),
-        status
-    )
-
-    flash(
-        "Connected." if status == "ACCEPTED" else "Declined.",
-        "success"
-    )
-
-    return redirect(
-        url_for("farmer_dashboard", _anchor="nearby")
-    )
+    if FarmerQueries.respondConnection(connection_id, _my_farmer_id(), status):
+        flash("Connected." if status == "ACCEPTED" else "Declined.", "success")
+    else:
+        flash("That request can't be answered. It isn't addressed to you, "
+            "or it was already answered.", "danger")
+        return redirect(
+            url_for("farmer_dashboard", _anchor="nearby")
+        )
 
 
 @app.post("/farmer/equipment")
@@ -726,44 +688,7 @@ def buyer_dashboard():
 @app.post("/buyer/profile")
 @login_required("BUYER")
 def buyer_profile():
-
-    name = request.form.get("full_name", "").strip()
-    phone = request.form.get("phone", "").strip()
-    address = request.form.get("address", "").strip()
-    exp = request.form.get("experience_years", "").strip()
-
-    if (
-        not name
-        or len(name) > 100
-        or not re.fullmatch(r"[0-9]{10}", phone)
-        or not address
-        or not exp.isdigit()
-        or int(exp) > 80
-    ):
-        flash(
-            "Please check your details "
-            "(10-digit phone, experience in years).",
-            "danger"
-        )
-        return redirect(url_for("buyer_dashboard", edit=1))
-
-    if AuthQueries.phoneTaken(phone, session["id"]):
-        flash(
-            "That phone number belongs to another account.",
-            "danger"
-        )
-        return redirect(url_for("buyer_dashboard", edit=1))
-
-    BuyerQueries.updateProfile(
-        session["id"],
-        name,
-        address,
-        int(exp),
-        phone
-    )
-
-    flash("Details updated.", "success")
-    return redirect(url_for("buyer_dashboard"))
+    return _save_profile(BuyerQueries, "buyer_dashboard")
 
 
 @app.post("/buyer/rate/<int:farmer_id>")
@@ -895,6 +820,11 @@ def bad_request(err):
 
 if __name__ == "__main__":
     print(createTables())
-    # Debug mode exposes an interactive console. Turn it on locally only, with FLASK_DEBUG=1 in .env.
-    app.run(host="127.0.0.1", port=5000,
-            debug=os.getenv("FLASK_DEBUG", "").strip().lower() in ("1", "true", "yes"))
+
+    # Debug mode exposes an interactive console.
+    # Turn it on locally only, with FLASK_DEBUG=1 in .env.
+    app.run(
+        host="127.0.0.1",
+        port=5000,
+        debug=env_flag("FLASK_DEBUG")
+    )
