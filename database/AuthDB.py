@@ -1,4 +1,3 @@
-from database.connection import DatabaseConnection, query
 from database.connection import query, transaction
 
 class AuthQueries:
