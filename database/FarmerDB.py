@@ -1,7 +1,6 @@
 from math import asin, cos, radians, sin, sqrt
 from datetime import date
 
-from database.connection import query
 from mysql.connector import IntegrityError
 
 from database.connection import execute, query, transaction
@@ -35,9 +34,18 @@ class FarmerQueries:
 
     @staticmethod
     def updateProfile(user_id, full_name, address, experience_years, phone):
-        query("UPDATE farmers SET full_name=%s, address=%s, experience_years=%s WHERE user_id=%s",
-              (full_name, address, experience_years, user_id), commit=True)
-        query("UPDATE users SET phone=%s WHERE user_id=%s", (phone, user_id), commit=True)
+        """Returns 'saved' | 'not_found' | 'phone_taken'."""
+        try:
+            with transaction() as cur:
+                cur.execute("SELECT farmer_id FROM farmers WHERE user_id=%s FOR UPDATE", (user_id,))
+                if not cur.fetchone():
+                    return "not_found"
+                cur.execute("UPDATE farmers SET full_name=%s, address=%s, experience_years=%s WHERE user_id=%s",
+                            (full_name, address, experience_years, user_id))
+                cur.execute("UPDATE users SET phone=%s WHERE user_id=%s", (phone, user_id))
+                return "saved"
+        except IntegrityError:
+            return "phone_taken"
 
     @staticmethod
     def listAll():
@@ -59,12 +67,9 @@ class FarmerQueries:
 
     @staticmethod
     def deleteHarvest(harvest_id, farmer_id):
-        """Delete only a harvest record belonging to this farmer."""
-        return query(
+        return execute(
             "DELETE FROM harvests WHERE harvest_id=%s AND farmer_id=%s",
-            (harvest_id, farmer_id),
-            commit=True
-        )
+            (harvest_id, farmer_id))
     # ---------- nearby farmers ----------
     @staticmethod
     def getFarm(farmer_id):
@@ -125,9 +130,10 @@ class FarmerQueries:
 
     @staticmethod
     def respondConnection(connection_id, farmer_id, status):
-        """Only the farmer who RECEIVED the request may answer it."""
-        query("UPDATE farmer_connections SET status=%s WHERE connection_id=%s AND connected_farmer_id=%s",
-              (status, connection_id, farmer_id), commit=True)
+        return execute(
+            "UPDATE farmer_connections SET status=%s "
+            "WHERE connection_id=%s AND connected_farmer_id=%s AND status='PENDING'",
+            (status, connection_id, farmer_id))
 
     # ---------- equipment sharing ----------
     @staticmethod
