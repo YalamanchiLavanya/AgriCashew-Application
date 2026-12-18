@@ -2473,3 +2473,699 @@ body:has(.buyer-dashboard) #grid > * {
         grid-column: 1 / -1 !important;
     }
 }
+
+/* =========================================================
+   POLISH LAYER - shared components
+   Styles for messages, forms, badges, tables and small
+   widgets used by both dashboards and the auth pages.
+   It only adds look and feel. It does not change where any
+   card sits in the dashboard grid.
+========================================================= */
+
+:root {
+    --agri-danger: #9b2222;
+    --agri-danger-bg: #fdecec;
+    --agri-danger-border: #efb4b4;
+    --agri-success: #1f6b2a;
+    --agri-success-bg: #e3f4e4;
+    --agri-success-border: #a9d7ad;
+    --agri-warn: #7a5b00;
+    --agri-warn-bg: #fff3cd;
+    --agri-info: #1d4f6e;
+    --agri-info-bg: #e4f1f8;
+    --agri-info-border: #b2d4e6;
+    --agri-radius: 10px;
+}
+
+/* ---------- Message toast (base.html) ---------- */
+.flash-wrap {
+    position: fixed;
+    top: 14px;
+    left: 50%;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: min(560px, calc(100vw - 24px));
+    transform: translateX(-50%);
+    pointer-events: none;
+}
+
+.flash {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    color: var(--agri-info);
+    background: var(--agri-info-bg);
+    border: 1px solid var(--agri-info-border);
+    border-left-width: 5px;
+    border-radius: var(--agri-radius);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+    font-size: 0.95rem;
+    line-height: 1.45;
+    pointer-events: auto;
+    animation: flash-in 0.25s ease-out;
+}
+
+.flash.success {
+    color: var(--agri-success);
+    background: var(--agri-success-bg);
+    border-color: var(--agri-success-border);
+}
+
+.flash.danger,
+.flash.error {
+    color: var(--agri-danger);
+    background: var(--agri-danger-bg);
+    border-color: var(--agri-danger-border);
+}
+
+.flash.warning {
+    color: var(--agri-warn);
+    background: var(--agri-warn-bg);
+    border-color: #ecd68a;
+}
+
+.flash button {
+    flex: none;
+    padding: 0 4px;
+    color: inherit;
+    background: none;
+    border: 0;
+    font-size: 1.3rem;
+    line-height: 1;
+    cursor: pointer;
+    opacity: 0.65;
+}
+
+.flash button:hover { opacity: 1; }
+
+@keyframes flash-in {
+    from { opacity: 0; transform: translateY(-8px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- Inline message on login / register ---------- */
+.flash-message {
+    margin: 0 0 14px;
+    padding: 11px 14px;
+    color: var(--agri-info);
+    background: var(--agri-info-bg);
+    border: 1px solid var(--agri-info-border);
+    border-radius: var(--agri-radius);
+    font-size: 0.93rem;
+    line-height: 1.45;
+}
+
+.flash-message.success {
+    color: var(--agri-success);
+    background: var(--agri-success-bg);
+    border-color: var(--agri-success-border);
+}
+
+.flash-message.danger,
+.flash-message.error {
+    color: var(--agri-danger);
+    background: var(--agri-danger-bg);
+    border-color: var(--agri-danger-border);
+}
+
+/* ---------- Form layout inside the dashboards ---------- */
+.farmer-dashboard .inline-form,
+.buyer-dashboard .inline-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 0 0 16px;
+}
+
+.farmer-dashboard .field-row,
+.buyer-dashboard .field-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    align-items: start;
+    gap: 12px;
+}
+
+.farmer-dashboard .field,
+.buyer-dashboard .field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.farmer-dashboard .field-label,
+.buyer-dashboard .field-label {
+    color: var(--agri-green-dark);
+    font-size: 0.86rem;
+    font-weight: 700;
+}
+
+.farmer-dashboard .field-hint,
+.buyer-dashboard .field-hint {
+    color: var(--agri-muted);
+    font-size: 0.8rem;
+}
+
+.farmer-dashboard .row-actions,
+.buyer-dashboard .row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin: 0;
+}
+
+.farmer-dashboard .btn-primary.small,
+.farmer-dashboard .btn-ghost.small,
+.buyer-dashboard .btn-primary.small,
+.buyer-dashboard .btn-ghost.small {
+    padding: 8px 14px;
+    font-size: 0.9rem;
+    line-height: 1.2;
+}
+
+.farmer-dashboard .btn-ghost:hover,
+.buyer-dashboard .btn-ghost:hover {
+    background: var(--agri-green-light);
+    border-color: #b6c9b0;
+}
+
+.farmer-dashboard .btn-primary:disabled,
+.buyer-dashboard .btn-primary:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+    transform: none;
+}
+
+/* ---------- Validation: error summary + field errors ---------- */
+.form-error {
+    margin: 0 0 4px;
+    padding: 10px 14px;
+    color: var(--agri-danger);
+    background: var(--agri-danger-bg);
+    border: 1px solid var(--agri-danger-border);
+    border-radius: var(--agri-radius);
+    font-size: 0.92rem;
+    font-weight: 600;
+}
+
+.form-error[hidden] { display: none; }
+
+.field-error {
+    color: var(--agri-danger);
+    font-size: 0.84rem;
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+.field-error::before {
+    content: "! ";
+    font-weight: 800;
+}
+
+.field.has-error .field-label { color: var(--agri-danger); }
+
+.farmer-dashboard .field.has-error input,
+.farmer-dashboard .field.has-error select,
+.buyer-dashboard .field.has-error input,
+.buyer-dashboard .field.has-error select,
+.farmer-dashboard input[aria-invalid="true"],
+.buyer-dashboard input[aria-invalid="true"] {
+    background: #fffafa;
+    border-color: #d46a6a;
+}
+
+.farmer-dashboard input[aria-invalid="true"]:focus,
+.buyer-dashboard input[aria-invalid="true"]:focus {
+    outline: 2px solid rgba(155, 34, 34, 0.22);
+    border-color: var(--agri-danger);
+}
+
+/* keyboard focus is always visible */
+.farmer-dashboard a:focus-visible,
+.buyer-dashboard a:focus-visible,
+.farmer-dashboard button:focus-visible,
+.buyer-dashboard button:focus-visible {
+    outline: 3px solid rgba(57, 116, 81, 0.45);
+    outline-offset: 2px;
+}
+
+/* ---------- Status badges ---------- */
+.status-badge {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    vertical-align: middle;
+}
+
+.status-badge.accepted { color: var(--agri-success); background: #dff3df; }
+.status-badge.rejected { color: var(--agri-danger);  background: #fde2e2; }
+.status-badge.pending  { color: var(--agri-warn);    background: var(--agri-warn-bg); }
+
+.stat-foot .status-badge {
+    margin-left: 0;
+    margin-right: 4px;
+}
+
+/* ---------- Grade dots (A / B / C) ---------- */
+.grade-dot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    margin-right: 4px;
+    color: #fff;
+    background: #8a8a7a;
+    border-radius: 50%;
+    font-size: 0.78rem;
+    font-weight: 800;
+    vertical-align: middle;
+}
+
+.grade-dot[data-grade="A"], .grade-a { background: #3f8a4c; }
+.grade-dot[data-grade="B"], .grade-b { background: #c58a1b; }
+.grade-dot[data-grade="C"], .grade-c { background: #a8613a; }
+
+/* ---------- Tables ---------- */
+.farmer-dashboard .table-responsive,
+.buyer-dashboard .table-responsive {
+    overflow-x: auto;
+    border: 1px solid var(--agri-border);
+    border-radius: var(--agri-radius);
+}
+
+.price-table {
+    margin: 6px 0 10px;
+    border: 1px solid var(--agri-border);
+    border-radius: var(--agri-radius);
+    overflow: hidden;
+}
+
+.price-table td:last-child,
+.price-table th:last-child {
+    text-align: right;
+    font-weight: 700;
+}
+
+.harvest-table tbody tr:hover { background: rgba(232, 240, 230, 0.55); }
+
+.delete-btn {
+    padding: 6px 12px;
+    color: var(--agri-danger);
+    background: #fff;
+    border: 1px solid var(--agri-danger-border);
+    border-radius: 8px;
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.delete-btn:hover {
+    color: #fff;
+    background: var(--agri-danger);
+    border-color: var(--agri-danger);
+}
+
+/* ---------- Small text, empty states, lists ---------- */
+.muted { color: var(--agri-muted); }
+
+.empty-note {
+    margin: 8px 0;
+    padding: 14px;
+    color: var(--agri-muted);
+    background: rgba(232, 240, 230, 0.55);
+    border: 1px dashed #c3d1bd;
+    border-radius: var(--agri-radius);
+    text-align: center;
+}
+
+td.empty-note { border-style: none; border-radius: 0; }
+
+.mini-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.mini-list > li {
+    padding: 9px 0;
+    border-bottom: 1px solid var(--agri-border);
+}
+
+.mini-list > li:last-child { border-bottom: 0; }
+
+.mini-list.roomy > li { padding: 14px 0; }
+
+.mini-list p { margin: 3px 0 0; }
+
+.contact-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+}
+
+.contact-row > div:first-child { flex: 1 1 260px; min-width: 0; }
+
+.row-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px 16px;
+}
+
+.row-top > div:first-child { flex: 1 1 260px; min-width: 0; }
+
+.contact-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+}
+
+.mini-input {
+    flex: 1 1 160px;
+    min-width: 0;
+}
+
+.stack {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+}
+
+.push { margin-left: auto; }
+
+.rate-form {
+    margin: 12px 0 0;
+    padding: 12px;
+    background: rgba(232, 240, 230, 0.6);
+    border: 1px solid var(--agri-border);
+    border-radius: var(--agri-radius);
+}
+
+.rate-chip {
+    display: inline-block;
+    padding: 2px 9px;
+    color: var(--agri-green-dark);
+    background: var(--agri-green-light);
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.stars {
+    color: #d9a21b;
+    letter-spacing: 1px;
+}
+
+.profile-view {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px 18px;
+}
+
+.profile-view > div {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.profile-view span {
+    color: var(--agri-muted);
+    font-size: 0.82rem;
+}
+
+.profile-view strong { color: var(--agri-text); }
+
+.my-equipment-list > li { padding: 12px 0; }
+
+/* ---------- per kg / per ton toggle ---------- */
+.stat-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.unit-toggle {
+    display: inline-flex;
+    padding: 3px;
+    background: var(--agri-green-light);
+    border: 1px solid var(--agri-border);
+    border-radius: 999px;
+}
+
+.unit-toggle a {
+    padding: 4px 12px;
+    color: var(--agri-green);
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.unit-toggle a.on {
+    color: #fff;
+    background: var(--agri-green);
+}
+
+/* ---------- Weather ---------- */
+.weather-main {
+    margin: 4px 0 6px;
+    color: var(--agri-green-dark);
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1.1;
+}
+
+.weather-main span {
+    display: block;
+    margin-top: 2px;
+    color: var(--agri-muted);
+    font-size: 0.92rem;
+    font-weight: 600;
+}
+
+.stat-foot {
+    margin-top: 8px;
+    color: var(--agri-muted);
+    font-size: 0.84rem;
+    line-height: 1.6;
+}
+
+.weather-form {
+    display: flex;
+    gap: 8px;
+    margin: 0 0 10px;
+}
+
+.weather-form input[name="place"] { flex: 1 1 auto; min-width: 0; }
+
+/* ---------- Small screens ---------- */
+@media (max-width: 700px) {
+    .flash-wrap { top: 8px; }
+
+    .farmer-dashboard,
+    .buyer-dashboard { padding: 10px; }
+
+    .farmer-dashboard .stat-card,
+    .farmer-dashboard .wide-card,
+    .buyer-dashboard .stat-card,
+    .buyer-dashboard .wide-card { padding: 15px; }
+
+    .farmer-dashboard .row-actions,
+    .buyer-dashboard .row-actions { justify-content: stretch; }
+
+    .farmer-dashboard .row-actions > *,
+    .buyer-dashboard .row-actions > * { flex: 1 1 auto; text-align: center; }
+
+    .stack { align-items: stretch; width: 100%; }
+
+    .weather-form { flex-wrap: wrap; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .flash { animation: none; }
+    html { scroll-behavior: auto; }
+}
+/* =================================
+   FARMER & BUYER LOGOUT BUTTON
+   ================================= */
+
+.farmer-dashboard .dash-header .dash-who a.btn-ghost.small,
+.buyer-dashboard .dash-header .dash-who a.btn-ghost.small {
+    background: #dc3545 !important;
+    background-color: #dc3545 !important;
+    color: #ffffff !important;
+    border: 1px solid #dc3545 !important;
+    border-radius: 8px !important;
+    padding: 9px 20px !important;
+    font-weight: 700 !important;
+    text-decoration: none !important;
+    display: inline-block;
+}
+
+/* Hover effect */
+.farmer-dashboard .dash-header .dash-who a.btn-ghost.small:hover,
+.buyer-dashboard .dash-header .dash-who a.btn-ghost.small:hover {
+    background: #a71d2a !important;
+    background-color: #a71d2a !important;
+    color: #ffffff !important;
+    border-color: #a71d2a !important;
+}
+
+/* =================================
+   AGRICASHEW LOGIN PAGE DESIGN
+   Applies to Farmer and Buyer Login
+================================= */
+
+.login-page {
+    min-height: 100vh !important;
+    width: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    align-items: center !important;
+    padding: 35px 20px !important;
+    background: linear-gradient(135deg, #dcedc8, #a5d6a7) !important;
+    box-sizing: border-box;
+}
+
+/* Center AgriCashew brand */
+.login-page .login-brand {
+    display: block !important;
+    width: 100% !important;
+    text-align: center !important;
+    font-size: 36px !important;
+    font-weight: 800 !important;
+    color: #174d2b !important;
+    text-decoration: none !important;
+    margin: 0 auto 25px !important;
+}
+
+/* Login card */
+.login-page .login-card {
+    width: 100% !important;
+    max-width: 430px !important;
+    margin: 0 auto !important;
+    padding: 35px !important;
+    background: #ffffff !important;
+    border-radius: 16px !important;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15) !important;
+    box-sizing: border-box;
+}
+
+/* Login heading */
+.login-page .login-card h1 {
+    text-align: center !important;
+    color: #174d2b !important;
+    margin-bottom: 12px !important;
+}
+
+/* Subtitle */
+.login-page .login-subtitle {
+    text-align: center !important;
+    color: #59665b !important;
+    margin-bottom: 25px !important;
+}
+
+/* Input fields */
+.login-page .login-card input:not([type="hidden"]) {
+    width: 100% !important;
+    padding: 12px !important;
+    margin: 8px 0 18px !important;
+    border: 1px solid #b8c9b9 !important;
+    border-radius: 8px !important;
+    box-sizing: border-box !important;
+}
+
+/* Login button */
+.login-page .login-card button[type="submit"] {
+    display: block !important;
+    width: 100% !important;
+    padding: 13px !important;
+    margin: 20px auto 0 !important;
+    background: #24733c !important;
+    color: #ffffff !important;
+    border: none !important;
+    border-radius: 8px !important;
+    font-size: 17px !important;
+    font-weight: 700 !important;
+    cursor: pointer !important;
+}
+
+.login-page .login-card button[type="submit"]:hover {
+    background: #174d2b !important;
+}
+
+/* Register link */
+.login-page .login-register {
+    text-align: center !important;
+    margin-top: 22px !important;
+}
+
+/* Back link */
+.login-page .login-back {
+    display: inline-block;
+    color: #24733c;
+    text-decoration: none;
+    margin-bottom: 15px;
+}
+
+@media (max-width: 480px) {
+    .login-page .login-brand {
+        font-size: 29px !important;
+    }
+
+    .login-page .login-card {
+        padding: 25px 20px !important;
+    }
+}
+
+/* Login page background - same as homepage */
+.login-page {
+    min-height: 100vh !important;
+    width: 100% !important;
+
+    background-image:
+        linear-gradient(
+            rgba(15, 35, 15, 0.45),
+            rgba(15, 35, 15, 0.55)
+        ),
+        url('/static/images/home-farm.jpg') !important;
+
+    background-size: cover !important;
+    background-position: center !important;
+    background-repeat: no-repeat !important;
+    background-attachment: fixed !important;
+}
+
+/* Keep login card readable */
+.login-page .login-card {
+    background: rgba(255, 255, 255, 0.97) !important;
+}
+
+/* Mobile background */
+@media (max-width: 768px) {
+    .login-page {
+        background-attachment: scroll !important;
+    }
+}
