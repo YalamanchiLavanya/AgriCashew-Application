@@ -226,46 +226,69 @@
       <div class="card-head">
         <div>&#127806; Update today's harvest</div>
       </div>
+      {% set hf = harvest_form or {} %}
+      {% set he = harvest_errors or {} %}
 
       <form
         class="inline-form"
         method="post"
         action="{{ url_for('farmer_add_harvest') }}"
+        novalidate
       >
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
+        {% if he %}
+          <div class="form-error" role="alert">
+            Please fix the highlighted {{ 'field' if he|length == 1 else 'fields' }} and save again.
+          </div>
+        {% endif %}
+
         <div class="field-row">
 
-          <label class="field">
+          <label class="field {{ 'has-error' if he.harvest_date }}">
             <span class="field-label">Date</span>
             <input
               type="date"
               name="harvest_date"
               required
               max="{{ today }}"
-              value="{{ today }}"
+              value="{{ hf.harvest_date if hf.harvest_date is defined else today }}"
+              {% if he.harvest_date %}aria-invalid="true" aria-describedby="harvest-date-error"{% endif %}
             >
+            {% if he.harvest_date %}
+              <span class="field-error" id="harvest-date-error">{{ he.harvest_date }}</span>
+            {% endif %}
           </label>
 
-          <label class="field">
+          <label class="field {{ 'has-error' if he.quantity_kg }}">
             <span class="field-label">Quantity (kg)</span>
             <input
-              type="number"
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
               name="quantity_kg"
-              required
-              min="0.1"
-              step="0.1"
-              placeholder="e.g. 200"
+              maxlength="10"
+              placeholder="e.g. 200 or 125.5"
+              value="{{ hf.quantity_kg or '' }}"
+              {% if he.quantity_kg %}autofocus aria-invalid="true" aria-describedby="harvest-qty-error"{% endif %}
             >
+            {% if he.quantity_kg %}
+              <span class="field-error" id="harvest-qty-error">{{ he.quantity_kg }}</span>
+            {% else %}
+              <span class="field-hint">Up to 2 decimal places</span>
+            {% endif %}
           </label>
 
-          <label class="field">
+          <label class="field {{ 'has-error' if he.quality_grade }}">
             <span class="field-label">Quality</span>
             <select name="quality_grade">
-              <option value="A">Grade A</option>
-              <option value="B">Grade B</option>
-              <option value="C">Grade C</option>
+              {% for g in ('A', 'B', 'C') %}
+                <option value="{{ g }}" {{ 'selected' if hf.quality_grade == g }}>Grade {{ g }}</option>
+              {% endfor %}
             </select>
+            {% if he.quality_grade %}
+              <span class="field-error">{{ he.quality_grade }}</span>
+            {% endif %}
           </label>
 
           <label class="field">
@@ -273,6 +296,7 @@
             <input
               name="notes"
               maxlength="255"
+              value="{{ hf.notes or '' }}"
               placeholder="e.g. dried, ready for pickup"
             >
           </label>
@@ -283,6 +307,12 @@
           <button type="submit" class="btn-primary small">Save harvest</button>
         </div>
       </form>
+
+      {% if he %}
+        <script>
+          document.getElementById('harvest').scrollIntoView({ block: 'start' });
+        </script>
+      {% endif %}
 
 
       <div class="table-responsive">
