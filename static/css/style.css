@@ -3056,7 +3056,7 @@ td.empty-note { border-style: none; border-radius: 0; }
     text-align: center !important;
     font-size: 36px !important;
     font-weight: 800 !important;
-    color: #174d2b !important;
+    color: red !important;
     text-decoration: none !important;
     margin: 0 auto 25px !important;
 }
@@ -3168,4 +3168,119 @@ td.empty-note { border-style: none; border-radius: 0; }
     .login-page {
         background-attachment: scroll !important;
     }
+}
+
+/* ==========================================
+   BUYER DASHBOARD LAYOUT
+========================================== */
+
+/* Weather and Cashew Prices */
+.buyer-dashboard .buyer-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    align-items: stretch;
+    margin-bottom: 24px;
+}
+
+/* Main Dashboard Grid */
+.buyer-dashboard .buyer-main-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    align-items: start;
+}
+
+/* Dashboard Cards */
+.buyer-dashboard .buyer-main-grid > .wide-card {
+    width: 100%;
+    min-width: 0;
+    height: fit-content;
+    box-sizing: border-box;
+    margin: 0;
+}
+
+/* My Details - Left */
+.buyer-dashboard #profile {
+    grid-column: 1;
+}
+
+/* Messages - Right */
+.buyer-dashboard #inbox {
+    grid-column: 2;
+}
+
+/* Farmers - Full Width Below */
+.buyer-dashboard .farmers-card {
+    grid-column: 1 / -1;
+}
+
+/* Card content */
+.buyer-dashboard .mini-list {
+    padding-left: 0;
+    margin-bottom: 0;
+}
+
+.buyer-dashboard .contact-row {
+    box-sizing: border-box;
+    min-width: 0;
+}
+
+.buyer-dashboard .row-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+.buyer-dashboard .row-top > div:first-child {
+    min-width: 0;
+}
+
+/* Contact Form */
+.buyer-dashboard .contact-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
+.buyer-dashboard .contact-form .mini-input {
+    min-width: 140px;
+    max-width: 100%;
+}
+
+/* ==========================================
+   TABLET AND MOBILE RESPONSIVENESS
+========================================== */
+
+@media (max-width: 768px) {
+
+    .buyer-dashboard .buyer-main-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .buyer-dashboard #profile,
+    .buyer-dashboard #inbox,
+    .buyer-dashboard .farmers-card {
+        grid-column: 1;
+    }
+
+    .buyer-dashboard .buyer-stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .buyer-dashboard .row-top {
+        flex-direction: column;
+    }
+
+    .buyer-dashboard .contact-form {
+        width: 100%;
+    }
+
+    .buyer-dashboard .contact-form .mini-input {
+        width: 100%;
+        max-width: 100%;
+    }
+
 }
