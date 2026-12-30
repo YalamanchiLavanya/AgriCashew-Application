@@ -1968,14 +1968,6 @@ body:has(.signup-page) .center-wrap {
     color: #d5efb9;
 }
 
-/* =========================================
-   BUYER BACKGROUND
-========================================= */
-
-body.buyer-page {
-    background-color: #eee9d9 !important;
-    background-image: none !important;
-}
 
 /* =========================================
    DASHBOARD GRID
@@ -3060,7 +3052,6 @@ td.empty-note { border-style: none; border-radius: 0; }
     text-decoration: none !important;
     margin: 0 auto 25px !important;
 }
-
 /* Login card */
 .login-page .login-card {
     width: 100% !important;
@@ -3283,4 +3274,42 @@ td.empty-note { border-style: none; border-radius: 0; }
         max-width: 100%;
     }
 
+}
+/* ==========================================
+   FINAL BUYER DASHBOARD BACKGROUND FIX
+========================================== */
+
+html,
+body {
+    min-height: 100%;
+}
+
+body.buyer-page,
+body:has(.buyer-dashboard) {
+    min-height: 100vh;
+    margin: 0;
+
+    background-image:
+        linear-gradient(
+            rgba(25, 40, 25, 0.40),
+            rgba(25, 40, 25, 0.50)
+        ),
+        url("/static/images/buyer-background.jpg") !important;
+
+    background-size: cover !important;
+    background-position: center center !important;
+    background-repeat: no-repeat !important;
+    background-attachment: fixed;
+}
+
+.buyer-dashboard {
+    min-height: 100vh;
+    background: transparent !important;
+}
+
+@media (max-width: 768px) {
+    body.buyer-page,
+    body:has(.buyer-dashboard) {
+        background-attachment: scroll;
+    }
 }
