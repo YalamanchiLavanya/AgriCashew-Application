@@ -3313,3 +3313,136 @@ body:has(.buyer-dashboard) {
         background-attachment: scroll;
     }
 }
+
+/* Profile photo */
+.profile-photo-edit {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    margin: 15px 0 22px;
+    flex-wrap: wrap;
+}
+
+.profile-photo-display {
+    margin-bottom: 15px;
+}
+
+.profile-photo {
+    width: 115px;
+    height: 115px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 3px solid #477a3b;
+    background: #f1f5ed;
+}
+
+.profile-photo-edit .field {
+    flex: 1;
+    min-width: 220px;
+}
+
+@media (max-width: 600px) {
+    .profile-photo-edit {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+/* Profile photo */
+.profile-photo-edit {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    margin: 15px 0 22px;
+    flex-wrap: wrap;
+}
+
+.profile-photo-display {
+    margin-bottom: 15px;
+}
+
+.profile-photo {
+    width: 115px;
+    height: 115px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 3px solid #477a3b;
+    background: #f1f5ed;
+}
+
+.profile-photo-edit .field {
+    flex: 1;
+    min-width: 220px;
+}
+
+@media (max-width: 600px) {
+    .profile-photo-edit {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+/* Profile photos in farmer and buyer lists */
+.person-info {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+}
+
+.person-profile-photo {
+    width: 65px;
+    height: 65px;
+    min-width: 65px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #477a3b;
+    background: #f1f5ed;
+}
+
+.person-details {
+    flex: 1;
+    min-width: 0;
+}
+
+@media (max-width: 600px) {
+    .person-profile-photo {
+        width: 52px;
+        height: 52px;
+        min-width: 52px;
+    }
+}
+
+/* Profile photos in farmer and buyer lists */
+.person-info {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    min-width: 0;
+}
+
+.person-profile-photo {
+    width: 65px;
+    height: 65px;
+    min-width: 65px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #477a3b;
+    background: #f1f5ed;
+}
+
+.person-details {
+    flex: 1;
+    min-width: 0;
+}
+
+@media (max-width: 600px) {
+    .person-info {
+        gap: 10px;
+    }
+
+    .person-profile-photo {
+        width: 52px;
+        height: 52px;
+        min-width: 52px;
+    }
+}
