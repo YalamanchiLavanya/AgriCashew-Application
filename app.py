@@ -3,6 +3,7 @@ import os
 import re
 from datetime import date, timedelta
 from pathlib import Path
+from uuid import uuid4
 
 import bcrypt
 
@@ -11,6 +12,7 @@ from flask import (
     Flask, abort, flash, redirect, render_template,
     render_template_string, request, session, url_for
 )
+from werkzeug.utils import secure_filename
 from mysql.connector import Error
 
 from database import (
@@ -28,6 +30,17 @@ load_dotenv(Path(__file__).with_name(".env"))
 app = Flask(__name__)
 app.secret_key = os.getenv("SECRET_KEY")
 
+# Profile image upload settings
+PROFILE_UPLOAD_FOLDER = os.path.join(
+    app.root_path, "static", "uploads", "profiles"
+)
+
+os.makedirs(PROFILE_UPLOAD_FOLDER, exist_ok=True)
+
+app.config["MAX_CONTENT_LENGTH"] = 3 * 1024 * 1024  # 3 MB
+
+ALLOWED_PROFILE_EXTENSIONS = {"png", "jpg", "jpeg", "webp"}
+
 if not app.secret_key:
     raise RuntimeError("Set SECRET_KEY in .env before starting the app.")
 
@@ -37,7 +50,53 @@ def env_flag(name, default=False):
         return default
     return value.strip().lower() in ("1", "true", "yes", "on")
 
+def allowed_profile_image(filename):
+    """Check whether the uploaded file has an allowed extension."""
+    return (
+        "." in filename
+        and filename.rsplit(".", 1)[1].lower()
+        in ALLOWED_PROFILE_EXTENSIONS
+    )
 
+
+def save_profile_image(file):
+    """Save a profile image with a unique, secure filename."""
+
+    if not file or not file.filename:
+        return None
+
+    original_name = secure_filename(file.filename)
+
+    if not original_name or not allowed_profile_image(original_name):
+        raise ValueError(
+            "Upload a PNG, JPG, JPEG or WEBP image."
+        )
+
+    extension = original_name.rsplit(".", 1)[1].lower()
+    filename = f"{uuid4().hex}.{extension}"
+
+    file.save(
+        os.path.join(PROFILE_UPLOAD_FOLDER, filename)
+    )
+
+    return filename
+
+
+def delete_old_profile_image(filename):
+    """Delete an old uploaded image, but never delete default images."""
+
+    if not filename:
+        return
+
+    filename = os.path.basename(filename)
+
+    if filename.startswith("default-"):
+        return
+
+    file_path = os.path.join(PROFILE_UPLOAD_FOLDER, filename)
+
+    if os.path.isfile(file_path):
+        os.remove(file_path)
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SECURE"] = env_flag("SESSION_COOKIE_SECURE")
@@ -426,32 +485,97 @@ def farmer_farm_location():
     return redirect(back)
 
 def _save_profile(queries, dashboard):
+
     name = request.form.get("full_name", "").strip()
     phone = request.form.get("phone", "").strip()
     address = request.form.get("address", "").strip()
     exp = request.form.get("experience_years", "").strip()
 
-    back = redirect(url_for(dashboard, edit=1, _anchor="profile"))
+    uploaded_file = request.files.get("profile_image")
 
+    back = redirect(
+        url_for(dashboard, edit=1, _anchor="profile")
+    )
+
+    # Validate profile details
     problem = profile_error(name, phone, address, exp)
+
     if problem:
         flash(problem, "danger")
         return back
 
     if AuthQueries.phoneTaken(phone, session["id"]):
-        flash("That phone number belongs to another account.", "danger")
+        flash(
+            "That phone number belongs to another account.",
+            "danger"
+        )
         return back
 
-    result = queries.updateProfile(session["id"], name, address, int(exp), phone)
+    # Save the new profile image, if one was selected
+    new_image = None
+
+    if uploaded_file and uploaded_file.filename:
+
+        try:
+            new_image = save_profile_image(uploaded_file)
+
+        except ValueError as err:
+            flash(str(err), "danger")
+            return back
+
+    # Update existing profile details
+    result = queries.updateProfile(
+        session["id"],
+        name,
+        address,
+        int(exp),
+        phone
+    )
 
     if result == "saved":
+
+        # Update database only when a new image was uploaded
+        if new_image:
+
+            image_result = queries.updateProfileImage(
+                session["id"],
+                new_image
+            )
+
+            if not image_result:
+                delete_old_profile_image(new_image)
+
+                flash(
+                    "Profile details were updated, but the photo could not be saved.",
+                    "danger"
+                )
+
+                return back
+
         flash("Details updated.", "success")
-        return redirect(url_for(dashboard, _anchor="profile"))
+
+        return redirect(
+            url_for(dashboard, _anchor="profile")
+        )
+
+    # If profile update failed, remove the newly uploaded file
+    if new_image:
+        delete_old_profile_image(new_image)
 
     if result == "phone_taken":
-        flash("That phone number belongs to another account. Nothing was changed.", "danger")
+
+        flash(
+            "That phone number belongs to another account. Nothing was changed.",
+            "danger"
+        )
+
     else:
-        flash("Your profile could not be found. Nothing was changed.", "danger")
+
+        flash(
+            "Your profile could not be found. Nothing was changed.",
+            "danger"
+        )
+
     return back
 
 @app.post("/farmer/profile")
@@ -788,6 +912,15 @@ def database_error(err):
         )
     ), 503
 
+@app.errorhandler(413)
+def file_too_large(err):
+
+    return render_template_string(
+        ERROR_PAGE,
+        code=413,
+        title="File too large",
+        message="Profile images must not exceed 3 MB."
+    ), 413
 
 @app.errorhandler(404)
 def not_found(err):
