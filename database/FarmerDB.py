@@ -6,14 +6,31 @@ from mysql.connector import IntegrityError
 from database.connection import execute, query, transaction
 
 FARMER_SELECT = """
-SELECT f.farmer_id, f.user_id, f.farmer_code, f.full_name, f.address, f.experience_years, u.phone,
-  (SELECT ROUND(AVG(r.rating),1) FROM buyer_ratings r WHERE r.farmer_id = f.farmer_id) AS avg_rating,
-  (SELECT COUNT(*) FROM buyer_ratings r WHERE r.farmer_id = f.farmer_id) AS rating_count,
-  (SELECT h.quantity_kg FROM harvests h WHERE h.farmer_id = f.farmer_id ORDER BY h.harvest_date DESC, h.harvest_id DESC LIMIT 1) AS latest_quantity_kg,
-  (SELECT h.quality_grade FROM harvests h WHERE h.farmer_id = f.farmer_id ORDER BY h.harvest_date DESC, h.harvest_id DESC LIMIT 1) AS latest_grade,
-  (SELECT h.harvest_date FROM harvests h WHERE h.farmer_id = f.farmer_id ORDER BY h.harvest_date DESC, h.harvest_id DESC LIMIT 1) AS latest_harvest_date,
-  (SELECT COALESCE(SUM(h.quantity_kg),0) FROM harvests h WHERE h.farmer_id = f.farmer_id) AS total_quantity_kg
-FROM farmers f JOIN users u ON u.user_id = f.user_id
+SELECT f.farmer_id, f.user_id, f.farmer_code, f.full_name,
+       f.address, f.experience_years, f.profile_image, u.phone,
+  (SELECT ROUND(AVG(r.rating),1)
+   FROM buyer_ratings r WHERE r.farmer_id = f.farmer_id) AS avg_rating,
+
+  (SELECT COUNT(*)
+   FROM buyer_ratings r WHERE r.farmer_id = f.farmer_id) AS rating_count,
+
+  (SELECT h.quantity_kg
+   FROM harvests h WHERE h.farmer_id = f.farmer_id
+   ORDER BY h.harvest_date DESC, h.harvest_id DESC LIMIT 1) AS latest_quantity_kg,
+
+  (SELECT h.quality_grade
+   FROM harvests h WHERE h.farmer_id = f.farmer_id
+   ORDER BY h.harvest_date DESC, h.harvest_id DESC LIMIT 1) AS latest_grade,
+
+  (SELECT h.harvest_date
+   FROM harvests h WHERE h.farmer_id = f.farmer_id
+   ORDER BY h.harvest_date DESC, h.harvest_id DESC LIMIT 1) AS latest_harvest_date,
+
+  (SELECT COALESCE(SUM(h.quantity_kg),0)
+   FROM harvests h WHERE h.farmer_id = f.farmer_id) AS total_quantity_kg
+
+FROM farmers f
+JOIN users u ON u.user_id = f.user_id
 """
 
 
@@ -46,6 +63,13 @@ class FarmerQueries:
                 return "saved"
         except IntegrityError:
             return "phone_taken"
+    @staticmethod
+    def updateProfileImage(user_id, image_filename):
+        """Update the farmer's profile image filename."""
+        return execute(
+            "UPDATE farmers SET profile_image=%s WHERE user_id=%s",
+            (image_filename, user_id)
+        )    
 
     @staticmethod
     def listAll():
