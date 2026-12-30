@@ -106,12 +106,41 @@
 
                 <form class="inline-form"
                       method="POST"
-                      action="{{ url_for('buyer_profile') }}">
+                      action="{{ url_for('buyer_profile') }}"
+                      enctype="multipart/form-data">
 
                     <input type="hidden"
                            name="csrf_token"
                            value="{{ csrf_token() }}">
 
+                    <!-- Profile Photo Upload -->
+                    <div class="profile-photo-edit">
+
+                        <img
+                            src="{{ url_for('static', filename='uploads/profiles/' + me.profile_image) if me.profile_image else url_for('static', filename='images/default-buyer.png') }}"
+                            alt="Buyer profile photo"
+                            class="profile-photo">
+
+                        <label class="field">
+
+                            <span class="field-label">
+                                Change Profile Photo (Optional)
+                            </span>
+
+                            <input type="file"
+                                   name="profile_image"
+                                   accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp">
+
+                            <span class="field-hint">
+                                PNG, JPG, JPEG or WEBP. Maximum 3 MB.
+                            </span>
+
+                        </label>
+
+                    </div>
+
+
+                    <!-- Name and Contact -->
                     <div class="field-row">
 
                         <label class="field">
@@ -143,6 +172,7 @@
                     </div>
 
 
+                    <!-- Address and Experience -->
                     <div class="field-row">
 
                         <label class="field">
@@ -192,7 +222,18 @@
 
             {% else %}
 
+                <!-- Buyer Profile Display -->
                 <div class="profile-view">
+
+                    <div class="profile-photo-display">
+
+                        <img
+                            src="{{ url_for('static', filename='uploads/profiles/' + me.profile_image) if me.profile_image else url_for('static', filename='images/default-buyer.png') }}"
+                            alt="Buyer profile photo"
+                            class="profile-photo">
+
+                    </div>
+
 
                     <div>
                         <span>Buyer ID</span>
@@ -353,92 +394,103 @@
 
                         <div class="row-top">
 
-                            <div>
+                            <!-- Farmer Photo and Details -->
+                            <div class="person-info">
 
-                                <strong>{{ f.full_name }}</strong>
+                                <img
+                                    src="{{ url_for('static', filename='uploads/profiles/' + f.profile_image) if f.profile_image else url_for('static', filename='images/default-farmer.png') }}"
+                                    alt="{{ f.full_name }} profile photo"
+                                    class="person-profile-photo">
 
-                                <span class="muted">
-                                    ({{ f.farmer_code }})
-                                </span>
+                                <div class="person-details">
 
+                                    <strong>{{ f.full_name }}</strong>
 
-                                {% if f.avg_rating %}
-
-                                    <span class="rate-chip">
-                                        &#9733; {{ f.avg_rating }}
+                                    <span class="muted">
+                                        ({{ f.farmer_code }})
                                     </span>
 
-                                {% endif %}
 
+                                    {% if f.avg_rating %}
 
-                                <p class="muted">
-                                    &#128205; {{ f.address }}
-                                    · {{ f.experience_years }} yrs farming
-                                </p>
+                                        <span class="rate-chip">
+                                            &#9733; {{ f.avg_rating }}
+                                        </span>
 
+                                    {% endif %}
 
-                                {% if f.latest_quantity_kg is not none %}
 
                                     <p class="muted">
-
-                                        Latest Harvest:
-
-                                        {% if f.latest_grade == 'A' %}
-
-                                            <span class="grade grade-a">
-                                                Grade A
-                                            </span>
-
-                                        {% elif f.latest_grade == 'B' %}
-
-                                            <span class="grade grade-b">
-                                                Grade B
-                                            </span>
-
-                                        {% elif f.latest_grade == 'C' %}
-
-                                            <span class="grade grade-c">
-                                                Grade C
-                                            </span>
-
-                                        {% else %}
-
-                                            {{ f.latest_grade }}
-
-                                        {% endif %}
-
-
-                                        <strong>
-                                            {{ f.latest_quantity_kg|number }} kg
-                                        </strong>
-
-                                        on {{ f.latest_harvest_date|fmt_date }}
-
-                                        · Total logged:
-                                        {{ f.total_quantity_kg|number }} kg
-
+                                        &#128205; {{ f.address }}
+                                        · {{ f.experience_years }} yrs farming
                                     </p>
 
-                                {% else %}
 
-                                    <p class="muted">
-                                        No harvest logged yet.
-                                    </p>
+                                    {% if f.latest_quantity_kg is not none %}
 
-                                {% endif %}
+                                        <p class="muted">
+
+                                            Latest Harvest:
+
+                                            {% if f.latest_grade == 'A' %}
+
+                                                <span class="grade grade-a">
+                                                    Grade A
+                                                </span>
+
+                                            {% elif f.latest_grade == 'B' %}
+
+                                                <span class="grade grade-b">
+                                                    Grade B
+                                                </span>
+
+                                            {% elif f.latest_grade == 'C' %}
+
+                                                <span class="grade grade-c">
+                                                    Grade C
+                                                </span>
+
+                                            {% else %}
+
+                                                {{ f.latest_grade }}
+
+                                            {% endif %}
 
 
-                                {% if c and c.status == 'ACCEPTED' %}
+                                            <strong>
+                                                {{ f.latest_quantity_kg|number }} kg
+                                            </strong>
 
-                                    <p class="muted">
-                                        &#128222; {{ c.phone }}
-                                    </p>
+                                            on {{ f.latest_harvest_date|fmt_date }}
 
-                                {% endif %}
+                                            · Total logged:
+                                            {{ f.total_quantity_kg|number }} kg
+
+                                        </p>
+
+                                    {% else %}
+
+                                        <p class="muted">
+                                            No harvest logged yet.
+                                        </p>
+
+                                    {% endif %}
+
+
+                                    {% if c and c.status == 'ACCEPTED' %}
+
+                                        <p class="muted">
+                                            &#128222; {{ c.phone }}
+                                        </p>
+
+                                    {% endif %}
+
+                                </div>
 
                             </div>
 
 
+                            <!-- Contact and Rating Actions -->
                             <div class="row-actions column">
 
                                 {% if c and c.status != 'REJECTED' %}
