@@ -38,16 +38,18 @@ TABLES = [
         full_name VARCHAR(100) NOT NULL,
         address VARCHAR(255),
         experience_years INT DEFAULT 0,
+        profile_image VARCHAR(255) DEFAULT NULL,
         FOREIGN KEY (user_id) REFERENCES users(user_id)
     )""",
-    """CREATE TABLE IF NOT EXISTS buyers(
-        buyer_id BIGINT AUTO_INCREMENT PRIMARY KEY,
-        user_id BIGINT NOT NULL UNIQUE,
-        buyer_code VARCHAR(20) NOT NULL UNIQUE,
-        full_name VARCHAR(100) NOT NULL,
-        address VARCHAR(255),
-        experience_years INT DEFAULT 0,
-        FOREIGN KEY (user_id) REFERENCES users(user_id)
+   """CREATE TABLE IF NOT EXISTS buyers(
+    buyer_id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT NOT NULL UNIQUE,
+    buyer_code VARCHAR(20) NOT NULL UNIQUE,
+    full_name VARCHAR(100) NOT NULL,
+    address VARCHAR(255),
+    experience_years INT DEFAULT 0,
+    profile_image VARCHAR(255) DEFAULT NULL,
+    FOREIGN KEY (user_id) REFERENCES users(user_id)
     )""",
     """CREATE TABLE IF NOT EXISTS farms(
         farm_id BIGINT AUTO_INCREMENT PRIMARY KEY,
@@ -180,6 +182,16 @@ def _has_index(cur, table, index):
 
 
 def _upgrade(cur):
+        # Add profile image columns to existing databases
+    if not _has_column(cur, "farmers", "profile_image"):
+        cur.execute(
+            "ALTER TABLE farmers ADD COLUMN profile_image VARCHAR(255) DEFAULT NULL"
+        )
+
+    if not _has_column(cur, "buyers", "profile_image"):
+        cur.execute(
+            "ALTER TABLE buyers ADD COLUMN profile_image VARCHAR(255) DEFAULT NULL"
+        )
     """Bring a database created by an OLDER version of this project up to date.
     Every step first checks whether it is needed, so on a fresh database it does nothing."""
 
